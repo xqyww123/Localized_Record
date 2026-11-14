@@ -8,3 +8,13 @@
 	path = worktrees/Isabelle2025-2-localized_record-stock
 	url = https://github.com/xqyww123/isabelle-patched.git
 	ignore = all
+[submodule "worktrees/Isabelle2026-localized_record"]
+	path = worktrees/Isabelle2026-localized_record
+	url = https://github.com/xqyww123/isabelle-patched.git
+	branch = Isabelle2026/localized_record
+	base = Isabelle2026/local_type_abbrev
+	ignore = all
+[submodule "worktrees/Isabelle2026-localized_record-stock"]
+	path = worktrees/Isabelle2026-localized_record-stock
+	url = https://github.com/xqyww123/isabelle-patched.git
+	ignore = all
