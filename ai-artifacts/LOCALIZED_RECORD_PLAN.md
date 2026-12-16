@@ -1,5 +1,9 @@
 # Localized record 实施计划 rev 9
 
+> **已冻结（2026-12-16）**：本文件不再修改，只作来历。
+> 作者 2026-12-16 03:14:09 UTC：「确认，写新的短计划 ⏎ 旧的计划直接冻结」。
+> 现行计划是 `LOCALIZED_RECORD_2026_PLAN.md`：Isabelle2026，只支持 theory 层与 concept 的块；light locale 已被 concept 取代，locale 等 target 不再考虑。
+
 状态：2026-10-18。日期约定：全文用用户的本地日期（UTC+8），§11 同。rev 8（2026-10-18 上午写成，吸收 rev 7 的短核查
 `wf_1706a31f-824` 与 98-agent 决策考古 `wf_ad866c4c-eda` 的全部修法，§11）经 38 个 agent 的短核查（`wf_9aee7e55-2af`，
 `reviews/2026-10-18-rev8-check.json`，裁决正文 `reviews/2026-10-18-rev8-check-verdict.md`）裁定架构成立、无 blocker、
@@ -54,7 +58,8 @@ local_type_abbrev 导出的 `Typedecl.fixed_names`，里程碑 1 因此依赖它
 rev4-C6；窄变体为其第一项之后的单独一步）；`contrib/local_type_abbrev` 里程碑 1-3 与 `Typedecl.fixed_names` 的导出
 （决定 9、19；它承诺三文件补丁出来时通知本项目）；D3 等 light 施工完成后正式议（light 2026-10-18 已主动给出 D3 四问的
 现答，决定 21）；补丁落地后把最终导出名与签名发 TAT record 会话（决定 6）；碰共享树前通知 light。
-**待用户**（用户 2026-10-18：全部定下、且 light 全部完成，才开工里程碑 1）：首次提交的"提交"一声；R8-C7——先解释
+**待用户**（用户 2026-10-18：全部定下、且 light 全部完成，才开工里程碑 1；2026-10-19："compact 后等我指令，随时开工"——
+里程碑 0 也等用户一声）：R8-C7——先解释
 后定义时同块子 record 静默得到闭合父（§5.8 (22) (b)、第 6e-iv 行、P11 第 (3) 半）：等 local_type_abbrev §7.1 第 1 项的
 探针结果后裁，(a′) 记为残余 / (b′) 经批准请提供方改其决定 5 第三点；迁移方案（`ai-artifacts/ISABELLE_GIT_MIGRATION_PLAN.md`
 rev 2）的批准在迁移会话，批准后本计划的细节由作者按它写（待办）。只记不裁：datatype 会话转来的第 (2) 条发现——datatype
@@ -241,15 +246,16 @@ Pure 的局部类型缩写（`contrib/local_type_abbrev`，决定 19 依赖它�
 
 1. **repo 与组织**（名字已批 2026-10-12；修订已批 2026-10-13；两个测试 session 作者按委托加 2026-10-17；工具项随迁移
    方案定形，2026-10-18）：`contrib/localized_record`，独立 git repo，挂为 MLML 的 submodule、分支 `main`（用户 2026-10-18）；现已
-   `git init`、零提交，首次提交（计划、`reviews/`、交接与清单文件；`.gitignore` 排除 `ai-artifacts/probes/`）等用户说
-   "提交"（rev 8 的短核查已过，用户尚未说），主仓库同时做一次 "Bump localized_record"。目录：`README.md`；`ROOT`（只含测试 session，
+   首次提交（用户 2026-10-19 批准，`0429693`，分支 `main`）：计划、签字表、清单、rev 7 交接与 `.gitignore`；
+   `.gitignore` 排除 `ai-artifacts/probes/` 与 `ai-artifacts/reviews/`（评审记录留盘不进 git，用户 2026-10-19）；主仓库
+   不做 "Bump localized_record"（用户 2026-10-19），是否挂 gitlink 另议。目录：`README.md`；`ROOT`（只含测试 session，
    每个 session 一个目录，sessions.scala:908-924：`Localized_Record_Golden`、`Localized_Record_Golden_Messages`（消息
    行，`options [threads = 1]`）、`Localized_Record_Theory_Test`（只 import `Main`，可在 stock 副本上构建，里程碑 1 的
    gate）、`Localized_Record_Test`、`Localized_Record_Light_Test`，见 §7；不设 session `Localized_Record`；不设
    `tests/Base`）；`tools/signature_additions.txt`（列 `RECORD local_add_record`、`RECORD add_record_cmd`、`TYPEDEF
    transfer_info`、`CTR_SUGAR transfer_ctr_sugars`）；其余工具（改动文件清单、patch 生成、签名核对、golden 元数据）按
    迁移方案 §5 的框架，待其批准后定形——原拟议"对 light 脚本的薄包装"（D2 选项 (a)）随分支链作废；
-   `patches/Isabelle2025-2/`（从发布 tag 生成）；`tests/{Golden, Messages, Theory, Test, Light, golden}`；`ai-artifacts/`（含 `reviews/`、`probes/`，探针与结果不提交）。对 light 项目的依赖：基线树是打了 light 补丁的 `contrib/Isabelle2025-2`；stock 行为
+   `patches/Isabelle2025-2/`（从发布 tag 生成）；`tests/{Golden, Messages, Theory, Test, Light, golden}`；`ai-artifacts/`（含 `reviews/`、`probes/`，两者都不进 git）。对 light 项目的依赖：基线树是打了 light 补丁的 `contrib/Isabelle2025-2`；stock 行为
    的探针经 light 的 `tools/stock-isabelle` 在 stock 副本上跑；golden 由 `Localized_Record_Golden` 以 `ML_file` 载入
    light 的 `tests/Golden/golden.ML`，复用 `Golden.recording`、`Golden.check`、`Golden.thms_dump`（每条定理一行
    `Golden.thms_dump [(name, th)]` 的写法，Golden_Transfer.thy:15），record 的额外列在包装里追加，不需要 light 导出
@@ -2250,3 +2256,6 @@ rev 7 把几处裁定写成 2026-10-16 是会话日期提示停在 10-16 所致�
   引用 `Typedecl.fixed_names`、里程碑 1 多一条对 local_type_abbrev 修订的依赖；迁移方案（rev 2）本身待批，§8 第 3 步、
   §9、决定 1 的 `tools/` 的细节等它批准后写。签字表：用户确认第一类 7 条已接受的差异仍接受，第 8-12 条逐条接受（第 12
   条即 §5.8 (18) 第二部分的知晓），其余"都接受"——§7 预期冻结。
+- 2026-10-19：首次提交 `0429693`（分支 `main`；计划 rev 9、签字表、清单、rev 7 交接与 `.gitignore`；`ai-artifacts/reviews/`
+  与 `probes/` 按用户裁定不进 git；主仓库不做 Bump）。用户："建议在 compact 后等我指令，随时开工"——开工（含里程碑 0）
+  等用户指令。

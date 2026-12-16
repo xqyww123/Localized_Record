@@ -1,5 +1,29 @@
 # rev 8 改动清单（2026-10-17，作者按节整理；写 rev 8 时从上到下逐条勾）
 
+> **已冻结（2026-12-16）**：随 rev 9 计划一起冻结，不再修改；现行计划是 `LOCALIZED_RECORD_2026_PLAN.md`。
+
+> **compact 之后的第一步（2026-10-19，第二次 compact 前写；取代下面 2026-10-18 的同名块）**
+> 1. **现状**：计划 `LOCALIZED_RECORD_PLAN.md` 是 rev 9（2252 行），§7 预期已由用户签字并冻结（`REV9_SIGNOFF_TABLE.md`
+>    顶部有签字状态与不签的行）；计划里没有"待用户知晓"，唯一"待用户裁"是 §5.8 (22) (b)（R8-C7，等 local_type_abbrev
+>    §7.1 第 1 项的探针）。仓库首次提交 `0429693`、分支 `main`；`ai-artifacts/reviews/` 与 `probes/` 不进 git（.gitignore）；
+>    主仓库不 Bump。rev 8 短核查的裁决正文 `reviews/2026-10-18-rev8-check-verdict.md` 已全部落实。
+> 2. **用户 2026-10-19 的指令："建议在 compact 后等我指令，随时开工"**——compact 之后什么都不做，等用户说开工。用户说
+>    开工时先做**里程碑 0**（§8 第 0 步）：探针 (a0)-(ab) 与 P1-P8 用 `contrib/light_locale/tools/stock-isabelle` 在 stock
+>    副本上跑 `isabelle ML_process -l HOL`（不构建、不起 REPL；Isabelle 是否可用由用户通知）；(u) 建 repo 骨架（`tools/`
+>    随迁移方案）；请用户在 stock 副本上构建 `Localized_Record_Golden` 录 golden。**里程碑 1 不开工**，直到：light 三个
+>    里程碑完成并提交；补丁系统迁移落地、本项目分支建在 `local_type_abbrev` 之上；local_type_abbrev 带 `Typedecl.fixed_names`
+>    导出的修订已 merge 进来（决定 9）；R8-C7 裁定；迁移方案批准后 §0 第 5 条/决定 1 `tools/`/§8 第 3 步/§9 的细节写入。
+> 3. **仍待用户**：R8-C7；迁移方案（`ai-artifacts/ISABELLE_GIT_MIGRATION_PLAN.md` rev 2）在迁移会话批准；记忆文件
+>    `tat-type-nodes-reject-unused-type-params.md` 里 phantom type 裁定的日期（10-17 evening → 10-18 10:25 本地）要用户批准
+>    才改。
+> 4. **会话**（ListAgents 的名字）：`datatype` [515e7e]（按决定 19 镜像、只读；它只能给隐藏参数换新鲜名，已记决定 19 (a)）；
+>    `Pure 加"局部类型缩写"` [b988e0]（local_type_abbrev；`Typedecl.fixed_names` 的导出请求在它那边待自查；它承诺三文件补丁
+>    出来时通知）；light（D2 已作废、D3 等 light 完成后再议，不主动联系）；`TAT record` [355583]（承诺：补丁落地后发最终
+>    `add_record_cmd` 签名）；`git` [7c425e]（迁移会话）。对别的项目的任何要求先经用户批准；转述的用户裁定只作信息。
+> 5. **常设规矩**（CLAUDE.md 与计划 §0 第 6-9 条）：用户可见文案、设计改动、测试预期（已冻结，再改重新请示）先提案；解释先
+>    本质再从零、不造词；计划文档手工改；记忆改写逐次批准；agent 用 Opus、复用结果；永不 `isabelle build`，REPL 重启逐次
+>    批准；日期用用户本地日期（UTC+8）；提交只在用户说"提交"时。
+
 > **rev 9 已写成（2026-10-18 晚，compact 之后）**：`LOCALIZED_RECORD_PLAN.md` 现为 rev 9，按 `reviews/2026-10-18-rev8-check-verdict.md`
 > 的 17 组 author_fixes 与 J-1 手改，R8-C2 (a)、R8-C7（等提供方探针）、R8-C13（知晓）与"敲定后再开工、等 light 全部完成"
 > 都已写入头部、§8 第 1 步与 §11。作者自决项：R8-C1 的 fixture 组织选 (a)（里程碑 4 fixture import theory 层 fixture，决定 1
@@ -14,7 +38,7 @@
 > （10-17 evening → 10-18 10:25 本地）需批准才改。待办：迁移方案批准后按其 §5 写细 §0 第 5 条、决定 1 的 `tools/`、§8 第 3
 > 步、§9。**从现在起不开工任何代码**：等全部未决项定下、light 全部完成、迁移落地（用户 2026-10-18）。
 
-> **compact 之后的第一步（2026-10-18 用户令"再次检查，准备 compact"时写）**：
+> **（已被上面 2026-10-19 的块取代，留作记录）compact 之后的第一步（2026-10-18 用户令"再次检查，准备 compact"时写）**：
 > 1. 读本文件头部与 `reviews/2026-10-18-rev8-check-verdict.md`（rev 8 短核查的裁决正文，17 组 author_fixes 逐条有行号）。
 > 2. **用户 2026-10-18（compact 之后）已裁**：R8-C2 选 (a)——隐藏参数在全局 record 里保留块里的名字与 sort，只给用户
 >    声明为 record 参数的块固定类型变量换新鲜名（用户"赞同你的建议"；决定 15 与 §11 要注明这偏离了早先裁判"相对块固定
