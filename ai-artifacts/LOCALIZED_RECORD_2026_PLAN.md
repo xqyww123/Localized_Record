@@ -22,15 +22,18 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
   Fable agent 定为后者、不需作者介入，条件是两个测试与 `compare_theory_test.sh` 照样过，否则回到拆两段（决定全文在 `ai-artifacts/reviews/2026-12-17-c2-fable-decision.md`，不进 git）。第 3.1、3.3 节照此改写。
 - 仍然有效的旧规矩：theory 层的产物与原版逐字节相同（作者 2026-10-12）；旧 ML 接口一个不改（作者 2026-10-12）。
 
-## 现状与下一步（2026-12-16 18:1x UTC 更新）
+## 现状与下一步（2026-12-17 08:0x UTC 更新）
 
-- 树：私有树 `contrib/localized_record/worktrees/Isabelle2026-localized_record`，分支 `Isabelle2026/localized_record`，在 concept 的 `0d4a2b7`（带两个钩子）。
-  - 从 `6d05d19` 快进合并过来；origin 上的分支还在 `6d05d19`，推送等作者下令。
-  - 第 3 节的代码写在工作区里，未提交：`record.ML`、`typedef.ML`、`ctr_sugar.ML`。
-  - stock 树 `…-stock` 在 `0d4a2b7`（`init.sh` 已移）；`.gitmodules` 的 base 是 `Isabelle2026/concept`（提交 `b187c0d`，已推送）。
-  - concept 在这之后又往前走了（树 `083d286`，`contrib/concept` `a1a932b`），还没 merge。
-- `Concept` 用 `contrib/concept` 在 `191e2c4` 的快照建：`git archive` 到 `/var/tmp/lr-concept-191e2c4`，`-d` 指它；它与 `0d4a2b7` 配套，concept 在这个组合上测过。
+- 作者 2026-12-17「批准，提交并合并 concept 的新提交」：
+  - 私有树 `contrib/localized_record/worktrees/Isabelle2026-localized_record`，分支 `Isabelle2026/localized_record`：
+    `ead89ce`（第 3 节的代码，`record.ML`、`typedef.ML`、`ctr_sugar.ML`），`233667f`（merge `Isabelle2026/concept` 的 `6c4e600`，没有冲突）。
+  - feature 仓库 `2d58152`：测试（六个新文件，作者批）、计划、`.gitignore`。
+  - 都未推送；origin 上的分支还在 `6d05d19`，推送等作者下令。
+  - stock 树 `…-stock` 在 `6c4e600`（`init.sh` 已移）；`.gitmodules` 的 base 是 `Isabelle2026/concept`（提交 `b187c0d`，已推送）。
+- `Concept` 用 `contrib/concept` 某个提交的快照建：`git archive` 到 `/var/tmp/lr-concept-<hash>`，`-d` 指它。
+  现在是 `4a2c910`，concept 的树在 `6c4e600`、与 origin 相同、无未提交改动，这个提交就是在它上面做的。
   `contrib/concept` 的工作区随 concept 的会话变，构建中途改了文件会报 `Incoherent digest`（2026-12-16 实遇）。
+  - 合并之后：私有树上 `Localized_Record_Concept_Test` 过；`compare_theory_test.sh`（stock 树在 `6c4e600`）报相同。
 - heap：两棵树都有 Pure、HOL、`Concept`。作者 08:05:39 UTC「下令」建 stock 树；15:10:11 UTC「批准你进行任意的构建」。
   构建命令照 CLAUDE.md：`systemd-run --user --scope -q --unit=… nice -n 19 choom -n 1000 --`，`-o threads=8`，一次一个，从没有 `ISABELLE_*` 变量的 shell 用树自己的 `bin/isabelle`，`-d contrib/Performant_Isabelle_ML -d <concept>`（`Concept` 的 ROOT 要 `Performant_Isabelle_ML`）。
 - 次序：
@@ -38,7 +41,8 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
   2. 已做：concept 的钩子到了，merge 基分支、重跑 `init.sh`（第 7 节第 2 步）；
   3. 已做第一稿：第 3 节的代码与第 6 节的测试，两个测试都过（第 7 节第 3 步）；
   4. 已做：代码评审与聚焦复审，全部意见已处理（第 7 节第 4 步）；改后两个测试都过，`compare_theory_test.sh` 报相同（2026-12-17）；
-  5. 下一步：提交（作者下令、批新文件）；merge concept 的新提交再跑一遍；推送；给 TAT record 会话发最终签名；发版准备。
+  5. 已做：提交；merge concept 的 `6c4e600`，重跑测试；
+  6. 下一步：推送（作者下令）；给 TAT record 会话发最终签名；发版准备（第 7 节第 6 步）。
 - 相关会话：concept A1、concept D（钩子与块里 record 的名字，hash 已发）、concept E（已答）、git / git 2026（补丁工具与树）、TAT record（等最终签名）。
 - 常设规矩：提交、推送等作者下令，构建已批（15:10:11 UTC）；新文件逐个批；计划只手改；评审明细不进 git；对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
 
