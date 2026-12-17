@@ -1,0 +1,8 @@
+(* record in the blocks of a concept and in the contexts of its instances.  Build it with extra
+   "-d contrib/localized_record/tests" (or "-d contrib/localized_record/tests/Concept"),
+   "-d contrib/concept" and "-d contrib/Performant_Isabelle_ML".  A failed check fails the build;
+   what is printed is written to Concept_Test.IDENTIFIER.out. *)
+
+session Localized_Record_Concept_Test = Concept +
+  theories
+    Concept_Test

@@ -1,0 +1,8 @@
+(* The theory level: what record makes is what the stock version makes.  Build it with an extra
+   "-d contrib/localized_record/tests" or "-d contrib/localized_record/tests/Theory".  The file
+   Theory_Test.IDENTIFIER.out written here and the theory export (option export_theory) are
+   compared between the stock tree and the private tree by ../compare_theory_test.sh. *)
+
+session Localized_Record_Theory_Test = HOL +
+  theories
+    Theory_Test
