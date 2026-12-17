@@ -22,13 +22,13 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
   Fable agent 定为后者、不需作者介入，条件是两个测试与 `compare_theory_test.sh` 照样过，否则回到拆两段（决定全文在 `ai-artifacts/reviews/2026-12-17-c2-fable-decision.md`，不进 git）。第 3.1、3.3 节照此改写。
 - 仍然有效的旧规矩：theory 层的产物与原版逐字节相同（作者 2026-10-12）；旧 ML 接口一个不改（作者 2026-10-12）。
 
-## 现状与下一步（2026-12-17 08:0x UTC 更新）
+## 现状与下一步（2026-12-17 09:16 UTC 更新）
 
 - 作者 2026-12-17「批准，提交并合并 concept 的新提交」：
   - 私有树 `contrib/localized_record/worktrees/Isabelle2026-localized_record`，分支 `Isabelle2026/localized_record`：
     `ead89ce`（第 3 节的代码，`record.ML`、`typedef.ML`、`ctr_sugar.ML`），`233667f`（merge `Isabelle2026/concept` 的 `6c4e600`，没有冲突）。
   - feature 仓库 `2d58152`：测试（六个新文件，作者批）、计划、`.gitignore`。
-  - 都未推送；origin 上的分支还在 `6d05d19`，推送等作者下令。
+  - 作者 2026-12-17「推送私有分支和 feature 仓库」：都已推送到 origin（分支到 `233667f`，feature 仓库 `main` 到 `c041020`）。
   - stock 树 `…-stock` 在 `6c4e600`（`init.sh` 已移）；`.gitmodules` 的 base 是 `Isabelle2026/concept`（提交 `b187c0d`，已推送）。
 - `Concept` 用 `contrib/concept` 某个提交的快照建：`git archive` 到 `/var/tmp/lr-concept-<hash>`，`-d` 指它。
   现在是 `4a2c910`，concept 的树在 `6c4e600`、与 origin 相同、无未提交改动，这个提交就是在它上面做的。
@@ -42,8 +42,16 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
   3. 已做第一稿：第 3 节的代码与第 6 节的测试，两个测试都过（第 7 节第 3 步）；
   4. 已做：代码评审与聚焦复审，全部意见已处理（第 7 节第 4 步）；改后两个测试都过，`compare_theory_test.sh` 报相同（2026-12-17）；
   5. 已做：提交；merge concept 的 `6c4e600`，重跑测试；
-  6. 下一步：推送（作者下令）；给 TAT record 会话发最终签名；发版准备（第 7 节第 6 步）。
-- 相关会话：concept A1、concept D（钩子与块里 record 的名字，hash 已发）、concept E（已答）、git / git 2026（补丁工具与树）、TAT record（等最终签名）。
+  6. 已做：推送；
+  7. 已做：给 TAT record 会话发最终签名（作者 2026-12-17 令；第 3.6 节）。TAT record 回：签名与它的调用一致；块里多出来的参数对它父 record 参数个数检查的影响由它自己处理。
+  8. 已做：确认评审（作者 2026-12-17「好」），对象是 `233667f` 对 `6c4e600` 的差异。
+     - 裁判判通过；两个审稿都没提意见，没有裁定，不需再审。结果在 `ai-artifacts/reviews/2026-12-17-confirmation.json`。
+  9. 发版先不做：作者 2026-12-17「先不要发布，最后 concept 做好了我们会统一发布」。
+     到时做第 7 节第 6 步，新文件逐个经作者批准。
+- 作者 2026-12-17 的工作方式：变异检查不做；把重点放在代码评审上。
+- 怎么跑测试（构建已批）：私有树上 `isabelle build -o threads=8 -d contrib/Performant_Isabelle_ML -d /var/tmp/lr-concept-4a2c910 -d contrib/localized_record/tests Localized_Record_Concept_Test`；theory 层对比 `bash contrib/localized_record/tests/compare_theory_test.sh -o threads=8`；都用上面的 systemd-run 包法。
+  `/var/tmp` 的快照若被清掉：`git -C contrib/concept archive 4a2c910 | tar -x -C /var/tmp/lr-concept-4a2c910`。
+- 相关会话：concept A1、concept D（钩子与块里 record 的名字，hash 已发）、concept E（已答）、git / git 2026（补丁工具与树）、TAT record（最终签名已发）。
 - 常设规矩：提交、推送等作者下令，构建已批（15:10:11 UTC）；新文件逐个批；计划只手改；评审明细不进 git；对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
 
 ## 1. 目标与范围
