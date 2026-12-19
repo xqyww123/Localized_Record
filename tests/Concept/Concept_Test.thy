@@ -99,7 +99,7 @@ val _ = check "long and bare names: more"
   (same ctxt "\<lparr>x = 1, y = 2, \<dots> = m\<rparr>" "\<lparr>mon.x = 1, mon.p.y = 2, \<dots> = m\<rparr>");
 val _ = check "long and bare names: field type"
   (same_typ ctxt "\<lparr>x :: nat, y :: nat\<rparr>" "\<lparr>mon.x :: nat, mon.y :: nat\<rparr>");
-val _ = prints_typ "block" ctxt "\<lparr>x :: nat, y :: nat\<rparr>" "mon.p";
+val _ = prints_typ "block" ctxt "\<lparr>x :: nat, y :: nat\<rparr>" "p";
 val _ = check "the other constants by their long names"
   (List.all (fn c => can (Syntax.read_term ctxt) c)
     ["mon.x_update", "mon.p.more", "mon.p.make", "mon.p.fields", "mon.p.extend", "mon.p.truncate"]);
@@ -234,7 +234,7 @@ val _ = prints "in" ctxt "r\<lparr>xin := 1\<rparr>" "r\<lparr>xin := 1\<rparr>"
 lemma "xin \<lparr>xin = 1\<rparr> = 1" by simp
 end
 
-concept_instance zi: mon where carrier = "UNIV :: int set" mult = "(+)" by auto
+concept_instance zi: mon where carrier = "UNIV :: int set" mult = "(+)" by -
 
 context zi begin
 record pz = xz :: nat
@@ -274,7 +274,7 @@ lemma "zn \<lparr>zn = 1\<rparr> = 1" by simp
 record pzz = zf :: 'z
 ML \<open>
 val ctxt = \<^context>;
-val _ = prints_typ "zeta" ctxt "'b pzz0_scheme" "'b zc.pzz0_scheme";
+val _ = prints_typ "zeta" ctxt "'b pzz0_scheme" "'b pzz0_scheme";
 val _ = prints_typ "zeta" ctxt "pzz" "'z zc.pzz";
 val _ = prints_typ "zeta" ctxt "'b pzz_scheme" "('z, 'b) zc.pzz_scheme";
 \<close>
@@ -373,7 +373,7 @@ local_setup \<open>fn lthy =>
    lthy)\<close>
 
 text \<open>writing 1 in the context of an instance whose type has a type variable\<close>
-concept_instance ps: "'a set mon" where carrier = "UNIV" mult = "(\<union>)" by auto
+concept_instance ps: "'a set mon" where carrier = "UNIV" mult = "(\<union>)" by -
 context ps begin
 local_setup \<open>fn lthy =>
   (refused "writing 1 in an instance with a type variable" lthy ([], "pa", NONE, [("paf", "'a")])
@@ -395,8 +395,8 @@ val _ = check "bare name of two fields, untyped: concept's text"
   (read_error ctxt "x r" =
     "Ambiguous name \"x\"\n\
     \Candidates:\n\
-    \  mon.x  : ?'a mon.p_scheme \<Rightarrow> nat    (from \"mon \<S>\")\n\
-    \  tq.x   : ?'a tq_scheme \<Rightarrow> bool      (without a structure)\n\
+    \  mon.x  : ?'a p_scheme \<Rightarrow> nat      (from \"mon \<S>\")\n\
+    \  tq.x   : ?'a tq_scheme \<Rightarrow> bool    (without a structure)\n\
     \Please annotate \"x\" with its type");
 val _ = check "bare name of two fields, typed"
   (same ctxt "x (r :: p)" "Concept_Test.mon.p.x (r :: p)");
