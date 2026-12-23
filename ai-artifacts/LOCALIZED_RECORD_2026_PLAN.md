@@ -2,7 +2,7 @@
 
 状态：2026-12-16 起稿。
 评审 `wf_a204c539-46e`（三个审稿、一个合并、十个辩护、一个裁判，都是 Opus 5.5 xhigh）裁定达到开工标准、不需要复审；十条意见都归作者改，已按裁定改完。评审明细在 `ai-artifacts/reviews/`，不进 git。
-concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge；里程碑 0 的探针已跑（第 7 节第 1 步）。第 3.3 节写法二的文案三种样子都已批。
+concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的分支逐字搬来，不合并 concept；里程碑 0 的探针已跑（第 7 节第 1 步）。第 3.3 节写法二原有的文案按作者 2026-12-20 的类型设计删去。
 第一轮评审之后改过的部分（第 3.2 节按 concept 的答复、第 3.3 节按作者的决定、第 3.7 节、第 6 节）送了一轮聚焦评审 `wf_7d7b599c-f5d`（两个审稿、一个合并、五个辩护、一个裁判）：裁定可以进里程碑 0、不需要复审；五条意见都归作者改，已按裁定改完。
 取代 `LOCALIZED_RECORD_PLAN.md`（rev 9，2026-12-16 冻结）；rev 9 里仍用得上的决定在第 8 节逐条列出，正文不再引它的编号。
 标记：【读源码】【读设计】是读来的，未实测；【实测】写明谁测、探针在哪；【待作者定】【待定，concept】是未决项。
@@ -21,38 +21,51 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
 - 2026-12-17 05:54:29 UTC，对代码评审 C2（`definition` 拆两段，还是一次背景步再给类型短名）：「交给 Fable agent 去决策；Fable 认为需要我介入再交给我」。
   Fable agent 定为后者、不需作者介入，条件是两个测试与 `compare_theory_test.sh` 照样过，否则回到拆两段（决定全文在 `ai-artifacts/reviews/2026-12-17-c2-fable-decision.md`，不进 git）。第 3.1、3.3 节照此改写。
 - 仍然有效的旧规矩：theory 层的产物与原版逐字节相同（作者 2026-10-12）；旧 ML 接口一个不改（作者 2026-10-12）。
+- 2026-12-20，在 TAT record 会话里定的类型设计（原话与时刻取自那个会话的转录）：
+  - 06:31:56 UTC：「好的，1. 我建议回滚 2. 取消类型这一侧的 notation table ⏎ 3. 我建议改做另一个 patch 以允许 type_synonym 'a relation = "('a × 'a) set" 以及 `datatype 'a type = ...` 允许重用 the locally fixed type variable 'a， 语义上是 the inner context 覆盖 the outter」。
+  - 06:51:42 UTC：「2. 赞同 ⏎ 3. 赞同」，答的是：遮蔽与外层的 sort 无关；作为通用的 Isabelle 扩展，localized_record 复用同一机制。
+  - 这取代了下面第 3.3 节原先的写法一（块固定的类型变量作隐含参数）与写法二（同名参数报错）。写法二那句作者 2026-12-16 批过的文案因此删去。
+- 2026-12-22 04:23:52 UTC：「发给 notation table，localized_record 由你来做」：localized_record 由 TAT record 会话接手。
+- 2026-12-23 09:14:49 UTC：「我建议让 concept feature 依赖 localized_record」。
+  09:17:56 UTC：「1. 赞同 (a) ⏎ 2. 下令 ⏎ ⏎ 确认往这个方向做」：
+  - (a) 删掉旧分支 `Isabelle2026/localized_record`，同名重建，以 global_form 与 type_parameter_shadowing 为 base；
+  - 2 是命令：concept 把 localized_record 加为 base，由 concept D 执行。
 
-## 现状与下一步（2026-12-17 09:16 UTC 更新）
+## 现状与下一步（2026-12-23 14:42 UTC 更新）
 
-- 作者 2026-12-17「批准，提交并合并 concept 的新提交」：
-  - 私有树 `contrib/localized_record/worktrees/Isabelle2026-localized_record`，分支 `Isabelle2026/localized_record`：
-    `ead89ce`（第 3 节的代码，`record.ML`、`typedef.ML`、`ctr_sugar.ML`），`233667f`（merge `Isabelle2026/concept` 的 `6c4e600`，没有冲突）。
-  - feature 仓库 `2d58152`：测试（六个新文件，作者批）、计划、`.gitignore`。
-  - 作者 2026-12-17「推送私有分支和 feature 仓库」：都已推送到 origin（分支到 `233667f`，feature 仓库 `main` 到 `c041020`）。
-  - stock 树 `…-stock` 在 `6c4e600`（`init.sh` 已移）；`.gitmodules` 的 base 是 `Isabelle2026/concept`（提交 `b187c0d`，已推送）。
-- `Concept` 用 `contrib/concept` 某个提交的快照建：`git archive` 到 `/var/tmp/lr-concept-<hash>`，`-d` 指它。
-  现在是 `4a2c910`，concept 的树在 `6c4e600`、与 origin 相同、无未提交改动，这个提交就是在它上面做的。
-  `contrib/concept` 的工作区随 concept 的会话变，构建中途改了文件会报 `Incoherent digest`（2026-12-16 实遇）。
-  - 合并之后：私有树上 `Localized_Record_Concept_Test` 过；`compare_theory_test.sh`（stock 树在 `6c4e600`）报相同。
-- heap：两棵树都有 Pure、HOL、`Concept`。作者 08:05:39 UTC「下令」建 stock 树；15:10:11 UTC「批准你进行任意的构建」。
-  构建命令照 CLAUDE.md：`systemd-run --user --scope -q --unit=… nice -n 19 choom -n 1000 --`，`-o threads=8`，一次一个，从没有 `ISABELLE_*` 变量的 shell 用树自己的 `bin/isabelle`，`-d contrib/Performant_Isabelle_ML -d <concept>`（`Concept` 的 ROOT 要 `Performant_Isabelle_ML`）。
-- 次序：
-  1. 已做：stock 树构建、第 7 节第 1 步的探针，结果在第 7 节；
-  2. 已做：concept 的钩子到了，merge 基分支、重跑 `init.sh`（第 7 节第 2 步）；
-  3. 已做第一稿：第 3 节的代码与第 6 节的测试，两个测试都过（第 7 节第 3 步）；
-  4. 已做：代码评审与聚焦复审，全部意见已处理（第 7 节第 4 步）；改后两个测试都过，`compare_theory_test.sh` 报相同（2026-12-17）；
-  5. 已做：提交；merge concept 的 `6c4e600`，重跑测试；
-  6. 已做：推送；
-  7. 已做：给 TAT record 会话发最终签名（作者 2026-12-17 令；第 3.6 节）。TAT record 回：签名与它的调用一致；块里多出来的参数对它父 record 参数个数检查的影响由它自己处理。
-  8. 已做：确认评审（作者 2026-12-17「好」），对象是 `233667f` 对 `6c4e600` 的差异。
-     - 裁判判通过；两个审稿都没提意见，没有裁定，不需再审。结果在 `ai-artifacts/reviews/2026-12-17-confirmation.json`。
-  9. 发版先不做：作者 2026-12-17「先不要发布，最后 concept 做好了我们会统一发布」。
-     到时做第 7 节第 6 步，新文件逐个经作者批准。
-- 作者 2026-12-17 的工作方式：变异检查不做；把重点放在代码评审上。
-- 怎么跑测试（构建已批）：私有树上 `isabelle build -o threads=8 -d contrib/Performant_Isabelle_ML -d /var/tmp/lr-concept-4a2c910 -d contrib/localized_record/tests Localized_Record_Concept_Test`；theory 层对比 `bash contrib/localized_record/tests/compare_theory_test.sh -o threads=8`；都用上面的 systemd-run 包法。
-  `/var/tmp` 的快照若被清掉：`git -C contrib/concept archive 4a2c910 | tar -x -C /var/tmp/lr-concept-4a2c910`。
-- 相关会话：concept A1、concept D（钩子与块里 record 的名字，hash 已发）、concept E（已答）、git / git 2026（补丁工具与树）、TAT record（最终签名已发）。
-- 常设规矩：提交、推送等作者下令，构建已批（15:10:11 UTC）；新文件逐个批；计划只手改；评审明细不进 git；对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
+由 TAT record 会话维护（第 0 节，2026-12-22）。**尚未发布**。作者 2026-12-17：「先不要发布，最后 concept 做好了我们会统一发布」。
+
+- 分支已重建（第 0 节，2026-12-23）：
+  - 旧分支停在 `fc88ee8`（合并了 concept `29b8f29`），已从 origin 删掉。备份是 MLML 的 `ai-artifacts/localized_record_old_branch/`：bundle、它自己相对 concept 的差异、两个钩子的差异，不进 git。
+  - 旧的两棵树、它们的 git 数据与 heap 已删，按 skill `isabelle-patch-feature` 3.10 第 3 步。
+  - `new-tree --base Isabelle2026/global_form --base Isabelle2026/type_parameter_shadowing` 建了新分支，起点是两个 base 的合并 `1edf933`（global_form/3 `beb201d`，type_parameter_shadowing `44c88cc`），已推送到 origin。stock 树在 `1edf933`。
+  - feature 仓库里 `.gitmodules` 与两棵树已由 new-tree 暂存，登记提交还没做，等作者下令。
+- 私有树里未提交的改动：
+  - 旧分支自己的 `record.ML`、`typedef.ML`、`ctr_sugar.ML` 原样打上；
+  - concept `0d4a2b7` 的两个钩子与 `caaaad7` 的 `Hooks` 函子（`hooks.ML` 与 `ROOT.ML` 的一行）逐字搬来（第 3.7 节）；第一次构建因缺 `HOOKS` 失败，补上函子后重跑；
+  - 第 3.3 节的新做法。
+- `tests/Concept/Concept_Test.thy` 已按第 3.3 节改写，未提交。
+- theory 层测试与探针已通过（2026-12-23 14:40 UTC，cslh19，作者同意挪过去跑）：
+  - 两棵树的副本放在 cslh19 的 `/var/tmp/lr_tat_record_cR`，标识改为 `-cR`；运行脚本是同目录的 `run.sh`。
+  - `compare_theory_test.sh -o threads=24` 的结果：写出的文件与 theory 导出都与 stock 相同。
+  - 探针 `LR_Shadow_Probe` 构建成功，其中的断言全部成立。探针在 MLML 的 `ai-artifacts/localized_record_rework/probe`，不进 git。
+- concept D 已推送类型侧回滚的第 2 步（concept `c3f8f59`，feature 仓库 `eb5d867`）：
+  - `typedecl.ML` 与 `term_position.ML` 已回到 base 的文本；
+  - 本 feature 搬来的两个钩子没有变；
+  - 它等本 feature 的提交号，然后合并（它的第 3 步）。
+
+- 代码评审已做：作者 2026-12-23「启动评审」，与 TAT Record 的改动同一次运行（`wf_b202366f-086`，每个目标三名审查者、合并、逐条辩护、裁判，都是 Opus 5.5 xhigh）。
+  - 裁定：产品代码达到全部验收条件，钩子与 `hooks.ML` 与 concept 的原文逐字相同，不需要复审，没有要作者定的。
+  - 归我改的，已改：块里的测试在 concept 第 4 步之前用不到重开块里的类型短名（C1），补了带 sort 的 concept 的遮蔽测试（C2），计划里与代码不符的几处（C4）。C3 驳回。
+  - 评审明细在 MLML 的 `ai-artifacts/localized_record_rework/review_2026-12-23/`，不进 git。
+
+**下一步**：
+1. 作者下令后提交并推送私有树与 feature 仓库（含登记提交），把提交号发给 concept D。
+2. concept D 合并 localized_record 后，在 concept 的树上跑 `Localized_Record_Concept_Test`。
+3. TAT 的 Record 部分随之调整（TAT record 会话自己的事）。
+
+- 作者已批准在这两棵树上运行 Isabelle 构建和测试。不做变异检查，重点是代码评审。
+- 提交、推送、发布分别等作者下令；新增文件提交前逐个经作者批准。计划只手改，评审明细不进 git。对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
 
 ## 1. 目标与范围
 
@@ -68,12 +81,12 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
 
 ## 2. 前提
 
-- 补丁链：`… → global_form → generic_mksimps → extended_cong → search_visibility → concept → localized_record → local_datatype → dev_patches`（concept 设计 INDEX）。
-- `local_type_abbrev` 已并进 concept。concept 的树（`origin/Isabelle2026/concept`，读的是 71a3907）里有：【读源码】
-  - `Typedecl.fixed_names : Proof.context -> typ -> string list`：一个类型里块固定的类型变量；
-  - `Typedecl.Local_Type_Names`：保管 local theory 里类型短名的钩子，concept 在 `concept_type_notation.ML` 里登记；
-    `Typedecl.abbrev` 在块里给类型起短名就经它；
-  - `Local_Theory.global_form`、`global_form_result` 与开关 `Local_Theory.global_form_enabled`；concept 的 target 打开块时置为真。
+- base（第 0 节，2026-12-23）：`Isabelle2026/global_form` 与 `Isabelle2026/type_parameter_shadowing`；concept 把 localized_record 加为 base。
+  补丁链因此是 `… → global_form → localized_record → concept`，type_parameter_shadowing 经 localized_record 进 concept。
+  - global_form 给 `Local_Theory.global_form`、`global_form_result` 与开关 `Local_Theory.global_form_enabled`；concept 的 target 打开块时置为真。
+  - type_parameter_shadowing 给 `Typedecl.shadow_type_parameters`（它的计划 `ai-artifacts/TYPE_PARAMETER_SHADOWING_PLAN.md` 第 3.3、4.3 节）。
+  - 两个钩子原在 concept 的树里（`0d4a2b7`），现在随本 feature 放在下面（第 3.7 节）。
+- 不再用 concept 的 `Typedecl.fixed_names`、`Typedecl.Local_Type_Names`：concept 回滚局部类型缩写时删掉它们（concept D 2026-12-23 告知）。重开的块与子 concept 的块里，类型的短名由 concept 经 default_fact_qualifiers 的名字查找给出，要等 concept 类型回滚的第 4 步；在那之前这些块写长名 `C.p`（第 3.2 节）。
 - concept 的块的 background naming 是 theory 的 naming 加上 concept 名这一段 mandatory path（`concept_package.ML` 的 `block_naming`）。
   `definition double` 在 `monoid` 的块里得到 `monoid.double`，就是这个缘故。【读源码】
 - concept 的块怎样存东西【读源码，`concept_package.ML` 的 `notes`、`declaration`】：
@@ -93,16 +106,16 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
   - `(in C)`、`(in C.x)` 由 Pure 的 `Parse.opt_target` 读；`Parse.target` 读到 `( in` 才确定（parse.ML:433），所以 `record (overloaded) …` 等原版接受的输入照旧。【读源码】
   - `private record`、`qualified record` 在支持的范围里报 Pure 的 `Missing local scope`：concept 的块不开 scope（name_space.ML:451-454）。不写文档、不测。【读源码】
 - `record` 的逻辑内容全部用原版代码在 background theory 里建：
-  1. 背景步：原版 `definition`（:1841）整个，一次 `Local_Theory.background_theory_result`。只改三处：多一个参数（lthy 已用的名字，给 `zeta` 用）、`zeta` 那一行、返回值（`zeta`、字段 selector、带 attribute 的六条事实）。
+  1. 背景步：原版 `definition`（:1841）整个，一次 `Local_Theory.background_theory_result`。只改三处：多一个参数（lthy 已用的名字，给 `zeta` 用）、`zeta` 那一行、返回值（字段 selector、带 attribute 的六条事实）。
      两条类型缩写照原版在里面用 `Typedecl.abbrev_global` 建，带全部参数，位置与次序照原版。
-  2. 类型短名：一个函数，照 `Typedecl.give_short_name` 的做法给 `p`、`p_scheme` 短名：问 `Typedecl.Local_Type_Names`（报出块固定的多出来的参数，可以没有），有应答就登记，没有就 `Local_Theory.type_alias`（第 3.3 节）。
+  2. 类型短名：对 `p`、`p_scheme` 各一次 `Local_Theory.type_alias`，与 `Typedecl` 给它声明的类型起短名相同（第 3.2 节）。
   3. 常量短名：钩子 A 在背景步之前问；有应答时字段以 `NoSyn` 进背景步，之后带原来的 mixfix 登记（第 3.2 节）。
   4. 刷新打开的 context：一次 `Local_Theory.map_contexts`，把第 3.4 节列的东西放进当时打开的每一层。
 - 背景步经 `Local_Theory.background_theory_result`，名字因此用 target 的 background naming：
   theory 层是 theory 的 naming；concept 的块里是 `T.C`，record 叫 `T.C.p`，常量 `T.C.p.x`，事实 `T.C.p.simps`。
 - 为什么是这个形状：
   - theory 层逐字节相同：theory 的每一处改动都出自原版 `definition`，次序照原版。
-    第 2 步在 theory 层没有包应答，给两个类型名再加一次 alias，原版的 `abbrev_global` 已经加过：`Name_Space.alias` 对已有的同一条不改什么（name_space.ML:545-554、library.ML:842-847、table.ML:560-565），concept 的 alias 监听在块外也不做事。
+    第 2 步在 theory 层给两个类型名再加一次 alias，原版的 `abbrev_global` 已经加过：`Name_Space.alias` 对已有的同一条不改什么（name_space.ML:545-554、library.ML:842-847、table.ML:560-565），concept 的 alias 监听在块外也不做事。
     这一条靠这个论证与 `compare_theory_test.sh` 的实测，不再是按构造；第 4 步只改 lthy 的各层 context，不改 theory。
   - 只有一条路径：theory 层与块走同一段代码，不按 target 分支；类型短名与常量短名、attribute、typedef 与 Ctr_Sugar 一样，都是背景步之后补进 lthy。ML 的 `Record.add_record` 也走这条路径（第 3.6 节）。
   - 原版 `definition` 一字不动（除上面三处），以后的 Isabelle 改动合并时不撞上大段缩进变动；先前拆成两段的做法让后半段约 240 行整体缩进，Isabelle2025-2 到 2026 的改动里就有一处落在这段里（Fable agent 核）。
@@ -118,7 +131,8 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
 ### 3.2 块里的名字
 
 - 事实：`p.simps`、`p.cases` 等由 lookup chain 解析到 `T.C.p.simps`（设计 A 区 7.4）。【读设计；探针 (a) 实测】
-- 类型：第 3.1 节第 2 步问 `Local_Type_Names`，concept 给 `p`、`p_scheme` 在块里起短名；登记的意思就是 `T.C.p` 这个类型。【读源码；测试实测】
+- 类型：第 3.1 节第 2 步的 `type_alias` 给声明它的块短名 `p`、`p_scheme`；重开的块与子 concept 的块里由 concept 的名字查找给出（concept D 2026-12-23 告知，两者相容）。
+  - 这项查找在 concept 类型回滚的第 4 步才有（default_fact_qualifiers 的类型名查找）；在那之前这些块里写长名 `C.p`，块里的测试也写长名（代码评审 `wf_b202366f-086`）。
 - 常量的全名与名字空间：
   - 全名是 `T.C.p.x`，`C` 是 mandatory、`p` 不是；名字空间里能读的写法是 `C.x`、`C.p.x`、`T.C.p.x`，打印成 `C.x`。【读源码；裁判按 name_space.ML 算出；探针 (a) 实测】
 - 裸的短名：只有字段的 selector（`x`、`y`）有，与块里的 `definition` 一样经 concept 登记（concept D 定，第 3.7 节）。
@@ -154,12 +168,40 @@ concept 的两个钩子已进它的树（`0d4a2b7`，第 3.7 节），已 merge�
 
 concept 的块固定了 `\<S> :: 'a C`，所以 `'a` 在块里是块固定的类型变量（contextually fixed type variable）。例子都在 `group` 的块里，`'a` 是它的载体类型。
 
+现行规则（作者 2026-12-20，第 0 节），与 `type_synonym`、`datatype` 在 type_parameter_shadowing 下相同：
+
+写法一，没有声明为参数的块固定类型变量，拒绝，报原版的错：
+
+```
+record 'b act = f :: "'a ⇒ 'b ⇒ 'b"
+```
+
+- `add_record` 的检查照原版：字段类型与父参数里没有声明的类型变量（`subtract (op =) params spec_frees`）报 `Extra free type variable(s) 'a`，带第二行 `Failed to define record "act"`。不加新文案。
+- `'a` 只出现在父参数里也一样（`record d = "'a p0" + k :: nat`）。
+
+写法二，声明的参数与块固定的类型变量同名，接受；这个参数是新的类型变量，不继承块里 `'a` 的 sort：
+
+```
+record 'a q = g :: 'a
+```
+
+- `add_record_cmd` 读之前调 `Typedecl.shadow_type_parameters lthy params (父类型与各字段类型的文本)`，与 `abbrev_cmd`、`co_datatype_cmd` 相同（type_parameter_shadowing 计划第 4.3 节）：
+  - 声明的参数用换名函数换成内部名，在读入用的上下文上声明 sort 约束；
+  - 父类型用 `read_typ_abbrev`、字段用 `read_typs`，都在装了映射的读入上下文上读，次序与原版相同，前一步的 sort 带给后一步；
+  - 换名后的规格交给原 lthy 上的 `local_add_record`。没有要换的名字时两个函数都是恒等，读法与原版相同。
+- theory 里是 `'b_ group.q` 这样的类型，参数名是内部名，只差名字；块外写 `nat group.q`。
+- ML 的 `local_add_record` 收的是已经构造好的类型，照原有约定不换名：调用方不传块里已固定的参数（与 `BNF_FP_Def_Sugar.co_datatypes` 一样；ML 的调用方可信，不加检查）。
+
+对照：原版 `datatype` 在块里写法一报 `Extra type variables on right-hand side: "'a"`【探针 (d) 实测】；装了 type_parameter_shadowing 后写法二接受（它的测试）。
+
+以下是 2026-12-20 之前的写法一、写法二，已被取代，留作来历：
+
 作者的话：
 - 2026-12-16 04:12:53 UTC，问写法一：「这个定义是对的对吗？就是我们想支持的 local type abbrev 机制对吗？」；我答是：块里的短名正是一条局部类型缩写。
 - 04:13:53 UTC：「我只是认为 `record 'a q = g :: 'a` 这个可以是错的，我们可以要求不允许覆盖 contextually fixed type variables」。
 - 04:26:57 UTC：「确认，写法一接受；第 3.7 节交给 concept ⏎ 写法二的报错里错误是什么你说清楚了吗？"Locally fixed type arguments "'a" in type declaration "q"" 就这一句读者知道这是错误吗？？」
 
-写法一，没有声明为参数的块固定类型变量，接受：
+旧写法一，没有声明为参数的块固定类型变量，接受：
 
 ```
 record 'b act = f :: "'a ⇒ 'b ⇒ 'b"
@@ -188,7 +230,7 @@ record 'b act = f :: "'a ⇒ 'b ⇒ 'b"
 - 例外：在类型带类型变量的 instance context 里，短名会碰上 concept 现有的报错 `It is not supported yet to declare the type "act", which depends on …, in the context of a concept instance`（concept_type_notation.ML:108-115）。这是 concept 统一的规则，不是新文案。
 - 里程碑 1 里它是单独的一步，排在其余做完之后。
 
-写法二，声明的参数与块固定的类型变量同名，报错：
+旧写法二，声明的参数与块固定的类型变量同名，报错：
 
 ```
 record 'a q = g :: 'a
@@ -214,10 +256,6 @@ record 'a q = g :: 'a
     得到 `"'a"`、`"'a" and "'b"`、`"'a", "'b", and "'c"`；三个及以上带 serial comma，与 concept 的 `commas_and` 不同，作者 08:01:01 UTC 确认。（聚焦评审 C5）
 - 因为写法二不接受，rev 9 给声明的参数换新鲜名的那一套不需要：多出来的参数从不换名。
 
-对照：
-- 原版 `datatype` 在块里两种写法都拒绝【探针 (d) 实测】：写法一报 `Extra type variables on right-hand side: "'a"`，写法二报 `Locally fixed type argument "'a" in datatype specification`。
-- 链上紧接着的 `local_datatype` 的计划按 rev 9 的语义两种写法都接受；写法二上它与这里不同了。这是它的事，由它问它的作者。
-
 ### 3.4 块的后半段马上能用
 
 原版直接改 theory。块里已经打开的各层 context 是在 record 之前做出来的，看不到 Generic_Data 里的新条目，要关了块再重开才有。第 3.1 节第 4 步把下面这些放进打开的每一层：
@@ -238,7 +276,7 @@ record 'a q = g :: 'a
 ### 3.5 父 record
 
 - 原版 `read_parent`（:2298）用 `Proof_Context.read_typ_abbrev` 读父类型，取头常量为 record 名，查不到报 `Unknown parent record`。
-- 块里写短名 `p` 作父：登记给 concept 的意思是以 record 名为头的类型（第 3.1 节第 2 步、第 3.3 节），所以读出的头就是 `T.C.p`、不展开，原版认它。【读源码；探针 (c)、(c′) 与测试实测成立】
+- 块里写短名 `p` 作父：第 3.1 节第 2 步的 `type_alias` 把短名指向类型缩写的全名 `T.C.p`，原版读父用的 `read_typ_abbrev`（`Type.mode_abbrev`）不展开它，所以读出的头就是 `T.C.p`，原版认它。【读源码；块里的测试在 concept 的树上验证】
 - 预计成立，所以 rev 9 的"父写的是哪个类型，父就是那个类型所代表的 record"（作者 2026-10-17 接受）不做。
 
 ### 3.6 ML 接口
@@ -249,7 +287,7 @@ record 'a q = g :: 'a
 - 导出今天私有的 `add_record_cmd : {overloaded: bool} -> (string * string option) list * binding -> string option -> (binding * string * mixfix) list -> local_theory -> local_theory`。
   TAT 以 `Toplevel.local_theory NONE NONE (Record.add_record_cmd …)` 调它；TAT 在 theory 层统一设 `typedef_overloaded`。
   `global_form` 只包命令：TAT 若要在 concept 的块里调，自己包。
-- 对 TAT 的承诺（rev 9，2026-10-14）：补丁落地后把最终的名字与签名发给 TAT record 会话。
+- 对 TAT 的承诺（rev 9，2026-10-14）：补丁落地后把最终的名字与签名发给 TAT record 会话。已发（第 7 节第 5 步）；2026-12-23 起 localized_record 本身由 TAT record 会话做，签名不变。
 
 ### 3.7 与 concept 的交界
 
@@ -257,7 +295,9 @@ record 'a q = g :: 'a
   - 本项目作者 2026-12-16 04:26:57 UTC 同意交给 concept；当日发给 concept A1、D。
   - concept D 当日答，由 concept 的作者委托给 Fable agent 定；决定全文 `ai-artifacts/concept_D_open_items_2026-12-15/fable/block_record.md`（主仓库），任务书在同一目录的 `BRIEF_BLOCK_RECORD.md`。
   - 结论写在第 3.2 节：只有字段 selector 有裸短名；record 语法认裸字段名；块里的字段 mixfix 交给 concept。
-  - 接口：concept 在它的 Isabelle 树的 Pure 里加了两个通用的 `Hooks`，不提 concept，已进 `Isabelle2026/concept` 的 `0d4a2b7`（concept D 2026-12-16 告知），我们已 merge（第 7 节第 2 步）：【读源码】
+  - 接口：concept 在它的 Isabelle 树的 Pure 里加了两个通用的 `Hooks`，不提 concept，进了 `Isabelle2026/concept` 的 `0d4a2b7`（concept D 2026-12-16 告知）。
+    2026-12-23 本 feature 改到 concept 下面（第 0 节），两个钩子逐字搬进本 feature，放在与 concept 的树里相对原版代码相同的位置；concept 合并时两边加的是同样的几行，若出现两份由 concept D 留一份（concept D 2026-12-23 同意）。【读源码】
+    钩子所用的 `Hooks` 函子（`src/Pure/hooks.ML`，concept `caaaad7` 加的，之后没改过）与 `ROOT.ML` 里加载它的一行也一起逐字搬来：新 base 里没有它，Pure 编不过（2026-12-23 实测）。已告诉 concept D。
     - 钩子 A，声明：`Local_Theory.Local_Const_Names`，`arg = local_theory`，`state = ((binding * mixfix) * term -> local_theory -> local_theory) option`，仿 `Typedecl.Local_Type_Names`；
     - 钩子 B，读：`Proof_Context.Short_Name_Consts` 与 `Proof_Context.short_name_consts : Proof.context -> string -> string list`，没有包按自己的方式读这个名字时为空。
   - concept 的应答在 `contrib/concept`：钩子 B 由 D 区答（`26f6863`）；钩子 A 由 A 区答（`191e2c4`），theory 层与 stock locale 不答，concept 的块里先 `check_constant` 再登记，instance context 里直接登记。【读源码，concept D 告知】
@@ -270,18 +310,17 @@ record 'a q = g :: 'a
 
 ## 4. 改动的文件
 
-- `src/HOL/Tools/record.ML`：命令改为 `Outer_Syntax.local_theory`；`definition` 只改三处（`zeta` 的已用名字、返回值）；`add_record` 改在 lthy 上，一次背景步之后给类型短名、登记字段；第 3.4 节的刷新；第 3.2 节问钩子 A 登记字段、`block_field` 与读印的四处、`split_args` 多认一条；第 3.3 节写法一（`err_extra_frees` 放过块固定的、`definition` 收声明的加多出来的参数）与写法二的检查；两个新导出。
-- 钩子 A、B 本身在 concept 的树里（`local_theory.ML`、`proof_context.ML`），由 concept 加，不是本 feature 的改动。
+- `src/HOL/Tools/record.ML`：命令改为 `Outer_Syntax.local_theory`；`definition` 只改三处（`zeta` 的已用名字、返回值）；`add_record` 改在 lthy 上，一次背景步之后给类型短名、登记字段；第 3.4 节的刷新；第 3.2 节问钩子 A 登记字段、`block_field` 与读印的四处、`split_args` 多认一条；第 3.3 节 `add_record_cmd` 调 `shadow_type_parameters`；两个新导出。
+- `src/Pure/Isar/local_theory.ML`、`src/Pure/Isar/proof_context.ML`：钩子 A、B；`src/Pure/hooks.ML` 与 `src/Pure/ROOT.ML` 的一行：`Hooks` 函子（第 3.7 节）。2026-12-23 起都是本 feature 的改动。
 - `src/HOL/Tools/typedef.ML`、`src/HOL/Tools/Ctr_Sugar/ctr_sugar.ML`：各加一个只增的导出（第 3.4 节）。
 - `spec_rules.ML` 与任何 `.thy` 不改。
 
 ## 5. 用户可见的文案
 
-- 第 3.3 节写法二的报错是唯一的新文案，已批；写法一接受，不加文案。
-- 其余文案逐字不变；`add_record` 的检查与各步的错误都带原版的第二行 `Failed to define record "p"`。
+- 没有新文案。第 3.3 节旧写法二那句已批的文案随 2026-12-20 的决定删去；写法一报原版的 `Extra free type variable(s)`。
+- 文案逐字照原版；`add_record` 的检查与各步的错误都带原版的第二行 `Failed to define record "p"`。
 - 不支持的 target 不报错，所以没有文案；用户文档里"不支持"的那句话报作者逐字批。
-- 本 feature 自己的用户文档另写一条写法一（文档由我定，CLAUDE.md）：没有声明的块固定类型变量成为多出来的参数，排在声明的参数之后，几个时按名字排；
-  例子：块外是 `(nat, int) group.act` 与 `(nat, int, unit) group.act_scheme`。concept 设计 A 区 12.27 的那段归 concept，不动。
+- 本 feature 自己的用户文档写明（文档由我定，CLAUDE.md）：块里的 record 的类型参数照 type_parameter_shadowing 的规则，声明的参数遮蔽块固定的同名类型变量，没有声明的报错。concept 设计 A 区 12.27 的那段归 concept，不动。
 
 ## 6. 测试
 
@@ -299,7 +338,7 @@ record 'a q = g :: 'a
     导出里没有的（`print_record`、record 数据表里的定理、Induct 表、代码等式、打印出来的样子）由 theory 里的 ML 写进 `.out`；
   - `tests/compare_theory_test.sh` 在两棵树上各建一次、导出 `theory/**`，去掉 serial 号、对它的引用与 command id，再比较导出与 `.out`；
     PIDE 那几份导出时有时无（同一 session 两次构建实见），是展示用的，不比。
-  - 【实测】2026-12-16 我跑：两棵树的 theory 导出与 `.out`（717 行）逐字节相同；2026-12-17 改成一次背景步之后再跑，仍相同。
+  - 【实测，2026-12-23，cslh19】在 `1edf933` 上，stock 与带未提交改动的私有树：`.out` 原样逐字节相同；`theory/**` 去掉 `serial`、`ref`、`id` 后逐字节相同。此前 stock `0caf667` 与私有树 `6194388` 也如此。
 - session `Localized_Record_Concept_Test`（`tests/Concept`），parent 是 `Concept`：
   - 块里定义 record 之后、同一个块里：
     - `simp` 用 `p.simps`；`cases r`、`induct r` 对 `r :: p` 用 record 的规则，case 名是 `fields`；`p.simps` 短名可读；类型短名 `p` 可读；
@@ -310,28 +349,36 @@ record 'a q = g :: 'a
   - `record (in C)` 写在 theory 层、`record (in C.x)`：与块里写的那组观测相同；
   - 打印读回：record 值、更新、字段形式的 record 类型，打印出来的文字读回同一个项或类型；在块里、重开的块里、instance context 里、块关了之后的 theory 层各一次；
   - 子 record 以块里的 record 为父（块里与 theory 层各一次）；
-  - `zeta`：一个 concept 的类型参数叫 `'z`（注释一行说明），在它的块里定义 record，theory 里有 `C.p_scheme`，块里 `p_scheme` 可读；
-  - 第 3.3 节写法一：
-    - theory 层的类型有声明的加多出来的参数、sort 如第 3.3 节；块里 `'b act` 读作带块的 `'a` 的那个类型；类型带类型变量的 instance context 里的负例；
-    - 块外 `(nat, int, unit) group.act_scheme` 与 `(nat, int) group.act` 是同一个类型、印得一样；块里 `(nat, unit) act_scheme` 与 `nat act` 是同一个类型；
-    - 两个多出来的参数时的次序，名字长短不同（`'b`、`'aa`）；
-    - 写法一的 record 以短名作父：块里与重开的块里各一次，同一个块里的子 record 在 theory 里是 `('c, 'a) group.act2`；
-    - `'a` 只出现在 theory 层父的参数里：`record d = "'a p0" + k :: nat`；
-    - phantom：父的参数只用作 phantom 参数，`record d = "('a, nat) ph" + y :: nat` 成功，theory 里是 `'a C.d`，块里 `d` 可读，没有重复声明的类型；
-  - 第 3.3 节写法二：负例，一个参数与两个参数各一次，文案逐字比对；
+  - `zeta`：一个 concept 的类型参数叫 `'z`（注释一行说明），在它的块里定义 record，theory 里有 `C.p_scheme`，块里 `p_scheme` 可读；record 自己声明 `'z`（遮蔽块的 `'z`）时也一样；
+  - 第 3.3 节写法一：没声明的块固定类型变量在字段里、只在父参数里各一次，报原版的 `Extra free type variable(s) 'a`；类型带类型变量的 instance context 里同样；
+  - 第 3.3 节写法二：
+    - theory 层的类型只有声明的参数；块里 `nat act` 读作 `nat C.act`，`(nat, unit) act_scheme` 与 `nat act` 是同一个类型；
+    - 参数是新的类型变量：`act_f ⦇act_f = Suc⦈ = Suc` 在块里可证，块的 `carrier` 仍是 `'a set`；
+    - 以写法二的 record 为父的子 record，块里与重开的块里各一次（重开的块里父写长名 `mon.act`，第 3.2 节）；父是 theory 层的 record；
+    - 两个参数都遮蔽块的类型变量；
+    - 参数带 sort `order` 的 concept 的块里：遮蔽的参数是 sort `type`，头里写了约束的参数取自己的 sort，块里的 `'a` 仍是 `order`；
   - 原版的 `Extra free type variable(s)` 在块外照旧：theory 层字段用到没声明的 `'a` 时报原版的错；
   - 照 concept D 决定全文第 6 节（钩子已到，与上面的同时写）：
     - `x r` 在块里、重开的块里、后代 concept 的块里、instance context 里读得到、印成裸名；块外写 `C.x r`；
     - 一个块里两个 record 都成功；`C.x_update`、`C.p.more`、`C.p.make`、`C.p.fields`、`C.p.extend`、`C.p.truncate` 在块里读得到；
     - 裸字段名的 record 语法三种形式（含 `… = m`）读成与长名写法相同的项或类型；子 record 跨两段扩展：`⦇x = 1, y = 2, z = 3⦈`；
     - 打印读回：块里与 context 的 mark 下印裸名；theory 层印 `⦇C.x = 1, y = 2⦈`；块里 `r⦇x := 1⦈` 印成更新，不是 `x_update …`；
-    - theory 层另有一个同名字段的 record：类型定得下时（`x (r :: p)`）裸名读作块里的那个；定不下时（`x r`）报 concept 的 `Ambiguous name "x"`，列出两个候选，要求标类型；另一个印成 `tq.x` 并读得回。
+    - theory 层另有一个同名字段的 record：类型定得下时（`x (r :: mon.p)`，重开的块写长名）裸名读作块里的那个；定不下时（`x r`）报 concept 的 `Ambiguous name "x"`，列出两个候选，要求标类型（比对除候选类型一栏外的文字：重开的块里类型怎样印是 concept 的事）；另一个印成 `tq.x` 并读得回。
       concept D 2026-12-16 答：这是设计 D 本来的行为（2.4、5.6 至 5.8），它的决定全文第 3 节那句写得太宽，已在设计 D 第 14 节第 9 条补上这个例子。record 语法里的字段名不在此列（经钩子 B）。
     - 带 mixfix 的字段，在块里与经 `record (in C)` 各一次：块里与 mark 下读得到；块外报 concept 现有的文案；theory 的语法里没有它的产生式；
     - 拒绝，文案逐字比对：字段与 component 同名；与块里的 definition 同名；两个 record 有同名字段；instance context 的那种；
     - 块里固定了变量 `x` 时 `⦇x = 1⦈` 不受影响；
     - import 了 `Concept` 的 theory 里在 theory 层定义的 record：mixfix 进 theory 的语法，名字照原版。
-- 构建：HOL、两个测试 session；`Concept` 经相对路径的 `-d` 找到 `contrib/concept`，它要的 `Performant_Isabelle_ML` 也要 `-d`；作者 2026-12-16 15:10:11 UTC 批准任意构建。
+  - 本 feature 在 concept 下面，所以这个 session 只能在含本 feature 的 concept 树上建，不进本 feature 的发版构建（`tools/required_sessions.txt`、`tools/release_build.sh` 只列 theory 层那个）。
+  - 2026-12-23 按第 3.3 节的新规则改写，还没跑：要等 concept D 把新的 localized_record 合进 concept。
+    改写前（`f1331fe`）在旧的私有树上通过。
+
+复现上述测试（从 MLML 根目录运行）：
+
+- 等机器空闲，从没有 `ISABELLE_*` 变量的 shell 一次跑一项。下面两条命令各自加前缀 `systemd-run --user --scope -q --unit=<名称> nice -n 19 choom -n 1000 --`，超时后确认对应的 scope 已停止。
+  - `bash contrib/localized_record/tests/compare_theory_test.sh -o threads=8`
+  - concept 合并本 feature 之后，在 concept 的私有树上：`contrib/concept/worktrees/Isabelle2026-concept/bin/isabelle build -o threads=8 -d contrib/Performant_Isabelle_ML -d <contrib/concept 的快照> -d contrib/localized_record/tests Localized_Record_Concept_Test`。
+    `contrib/concept` 用 `git archive` 的快照，不直接用其他会话正在改的工作区，以免构建中途出现 `Incoherent digest`。
 
 ## 7. 步骤
 
@@ -398,8 +445,14 @@ record 'a q = g :: 'a
      - C2：类型短名的意思里参数取空 sort、多出来的参数保留 sort，测试测不出，写进注释。
      - C3：块里有声明参数、没有块固定变量的 record（`record ('c, 'd) bx`）补两条检查。
      - C4 驳回：instance context 里类型短名重开之后读不到，是 concept 的规则，`type_synonym` 同样。
-5. 给 TAT record 会话发最终的签名。
-6. 首次发版的准备（skill `isabelle-patch-feature` 3.4、补丁工具的 RELEASE.md "First-time setup"）：`tools/required_sessions.txt`、`tools/release_build.sh`、README 里给外部用户的那一行；新文件逐个经作者批准。
+5. 已给 TAT record 会话发最终的签名。
+6. 等 concept 完成后再做首次发版的准备（skill `isabelle-patch-feature` 3.4、补丁工具的 RELEASE.md "First-time setup"）：`tools/required_sessions.txt`、`tools/release_build.sh`、README 里给外部用户的那一行；新文件逐个经作者批准。
+   发版构建只建 `Localized_Record_Theory_Test`；块里的测试在 concept 那边跑（第 6 节）。
+7. 改到 concept 下面（作者 2026-12-23，第 0 节）。已做：
+   - 备份旧分支，删旧的两棵树与 origin 上的旧分支；`new-tree` 以 global_form、type_parameter_shadowing 为 base 重建分支（`1edf933`）并推送；
+   - 搬来旧分支自己的改动与两个钩子；第 3.3 节改为新规则；改写块里的测试（第 6 节）。
+   - theory 层测试与探针已通过（2026-12-23，cslh19）；代码评审 `wf_b202366f-086` 已做，按裁定改了块里的测试与本计划。
+   接下来：作者下令后提交、推送（含 feature 仓库的登记提交）；concept D 合并本 feature；在 concept 的树上跑块里的测试。
 
 ## 8. rev 9 的决定：沿用与删去
 
@@ -410,13 +463,11 @@ record 'a q = g :: 'a
 - ML 接口与对 TAT 的承诺：第 3.6 节。
 - `zeta` 避开 lthy 已用的名字：第 3.1 节。
 - `split_args` 先认一条按名字空间的读法（作者 2026-10-12 批的是 `intern_const`）：第 3.2 节，现在用 `intern_field`，没有结构时就是 `intern_const`。理由不是别名，而是块里的 record 打印成 `C.x`，不加这条就读不回。
-- 块固定的类型变量作多出来的参数（rev 9 叫隐藏参数），次序与 sort 的规则照旧：第 3.3 节写法一。
-  规则现在写在本计划里（`fixed_names` 报出的、没有声明的类型变量，含只在父参数里的）；块里的短名直接问 `Typedecl.Local_Type_Names` 登记，不经 `Typedecl.abbrev`，所以 rev 9 为 phantom 参数设的例外不需要。
-  不再需要给声明的参数换新鲜名，因为声明的参数与块固定的类型变量同名时报错（第 3.3 节写法二）。
-- rev 9 写法二的检查位置（与原版的检查放在一起、在建任何东西之前）沿用；它的文案不用，换成第 3.3 节的新拟稿。
+- 块固定的类型变量作多出来的参数（rev 9 叫隐藏参数）与写法二的报错：2026-12-16 沿用过，2026-12-20 由作者的新决定取消（第 0 节、第 3.3 节）。
+  现在没有声明的照原版报错；声明的参数与块固定的同名时，由 type_parameter_shadowing 换成新鲜的内部名，与 rev 9 原先"给声明的参数换新鲜名"的意思相同，做法改为共用 `Typedecl.shadow_type_parameters`。
 - 定义之后在打开的各层施 attribute（rev 9 里叫"3E 之后一次 `map_contexts`"）：第 3.4 节，现在对所有 target 是同一条路径。
 - typedef.ML、ctr_sugar.ML 的两个只增导出：第 3.4 节。
-- 父 record 按类型解析：探针 (c)、(c′) 实测预计成立，不用（第 3.5 节）。
+- 父 record 按类型解析：不用，块里写短名作父照原版读（第 3.5 节）。
 
 删去：
 - 块里的行为与 `datatype` 一致这条基线，以及各 target 的语义与已知差异（rev 9 第 5.2 至 5.8 节）。

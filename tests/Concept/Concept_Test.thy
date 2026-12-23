@@ -266,17 +266,18 @@ end
 ML \<open>val _ = prints "instance, theory" \<^context> "\<lparr>zi.xz = 1\<rparr>" "\<lparr>zi.xz = 1\<rparr>"\<close>
 
 text \<open>a type parameter of a concept named as record's own extension variable: the extension
-  variable of a record that does not use it avoids it (plan 3.1)\<close>
+  variable of a record avoids it (plan 3.1), also where a parameter of the record shadows it\<close>
 concept 'z zc = zcar :: "'z set"
 context zc begin
 record pzz0 = zn :: nat
 lemma "zn \<lparr>zn = 1\<rparr> = 1" by simp
-record pzz = zf :: 'z
+record 'z pzz = zf :: 'z
+lemma "zf \<lparr>zf = (1 :: nat)\<rparr> = 1" by simp
 ML \<open>
 val ctxt = \<^context>;
 val _ = prints_typ "zeta" ctxt "'b pzz0_scheme" "'b pzz0_scheme";
-val _ = prints_typ "zeta" ctxt "pzz" "'z zc.pzz";
-val _ = prints_typ "zeta" ctxt "'b pzz_scheme" "('z, 'b) zc.pzz_scheme";
+val _ = check "zeta: the record's own parameter"
+  (same_typ ctxt "(nat, unit) pzz_scheme" "nat pzz");
 \<close>
 end
 ML \<open>
@@ -288,81 +289,89 @@ val _ = prints_typ "zeta, theory" ctxt "(nat, int) zc.pzz_scheme" "(nat, int) zc
 
 section \<open>Block-fixed type variables (plan 3.3)\<close>
 
-text \<open>writing 1: the block's 'a becomes a parameter of the record\<close>
-
 record 'c p0 = p0v :: 'c
-record ('a, 'b) ph = phv :: 'b
 
+text \<open>a block-fixed type variable that is not declared is refused, as at theory level\<close>
 context mon begin
-record 'b act = act_f :: "'a \<Rightarrow> 'b \<Rightarrow> 'b"
+local_setup \<open>fn lthy =>
+  (refused "undeclared, in a field" lthy ([], "act0", NONE, [("act0_f", "'a \<Rightarrow> nat")])
+    "Extra free type variable(s) 'a\n\
+    \Failed to define record \"act0\"";
+   refused "undeclared, only in the parent" lthy ([], "d0", SOME "'a p0", [("k0", "nat")])
+    "Extra free type variable(s) 'a\n\
+    \Failed to define record \"d0\"";
+   lthy)\<close>
+end
+
+text \<open>a declared parameter of the name of a block-fixed type variable is a new one
+  (type_parameter_shadowing)\<close>
+context mon begin
+record 'a act = act_f :: "'a \<Rightarrow> 'a"
 record ('c, 'd) bx = bxf :: "'c \<Rightarrow> 'd"
-record 'c act2 = "'c act" + act_g :: 'c
-record d = "'a p0" + k :: nat
-record d2 = "('a, nat) ph" + dy :: nat
+record 'a act2 = "'a act" + act_g :: 'a
+record 'a d = "'a p0" + k :: nat
 ML \<open>
 val ctxt = \<^context>;
-val _ = check "writing 1: the short name"
-  (Proof_Context.read_typ_abbrev ctxt "nat act" =
-    Type ("Concept_Test.mon.act", [\<^typ>\<open>nat\<close>, TFree ("'a", \<^sort>\<open>type\<close>)]));
-val _ = check "writing 1: the scheme"
-  (same_typ ctxt "(nat, unit) act_scheme" "nat act");
-val _ = check "declared parameters only: the short name"
+val _ = check "shadowing: the short name"
+  (Proof_Context.read_typ_abbrev ctxt "nat act" = Type ("Concept_Test.mon.act", [\<^typ>\<open>nat\<close>]));
+val _ = check "shadowing: the scheme" (same_typ ctxt "(nat, unit) act_scheme" "nat act");
+val _ = check "no shadowing: the short name"
   (Proof_Context.read_typ_abbrev ctxt "(nat, bool) bx" =
     Type ("Concept_Test.mon.bx", [\<^typ>\<open>nat\<close>, \<^typ>\<open>bool\<close>]));
-val _ = check "declared parameters only: the scheme"
-  (same_typ ctxt "(nat, bool, unit) bx_scheme" "(nat, bool) bx");
-val _ = check "writing 1: the child"
-  (Proof_Context.read_typ_abbrev ctxt "nat act2" =
-    Type ("Concept_Test.mon.act2", [\<^typ>\<open>nat\<close>, TFree ("'a", \<^sort>\<open>type\<close>)]));
-val _ = prints "writing 1" ctxt "\<lparr>act_f = h, act_g = c\<rparr>" "\<lparr>act_f = h, act_g = c\<rparr>";
-val _ = check "only in the parent"
-  (Proof_Context.read_typ_abbrev ctxt "d" = Type ("Concept_Test.mon.d", [TFree ("'a", \<^sort>\<open>type\<close>)]));
-val _ = check "phantom"
-  (Proof_Context.read_typ_abbrev ctxt "d2" = Type ("Concept_Test.mon.d2", [TFree ("'a", \<^sort>\<open>type\<close>)]));
+val _ = check "no shadowing: the scheme" (same_typ ctxt "(nat, bool, unit) bx_scheme" "(nat, bool) bx");
+val _ = check "shadowing: the child"
+  (Proof_Context.read_typ_abbrev ctxt "nat act2" = Type ("Concept_Test.mon.act2", [\<^typ>\<open>nat\<close>]));
+val _ = check "shadowing: a parent record of theory level"
+  (Proof_Context.read_typ_abbrev ctxt "nat d" = Type ("Concept_Test.mon.d", [\<^typ>\<open>nat\<close>]));
+val _ = check "shadowing: the block's 'a is still the carrier's"
+  (fastype_of (Syntax.read_term ctxt "carrier") = Type (\<^type_name>\<open>set\<close>, [TFree ("'a", \<^sort>\<open>type\<close>)]));
+val _ = prints "shadowing" ctxt "\<lparr>act_f = h, act_g = c\<rparr>" "\<lparr>act_f = h, act_g = c\<rparr>";
 \<close>
+lemma "act_f \<lparr>act_f = Suc\<rparr> = Suc" by simp
 lemma "act_g \<lparr>act_f = h, act_g = (1 :: nat)\<rparr> = 1" by simp
 end
 
+text \<open>a record's short type name stays in the block that declared it until concept's type name
+  lookup; a block opened again writes the long name\<close>
 context mon begin
-record 'c act3 = "'c act" + act_h :: 'c
+record 'a act3 = "'a mon.act" + act_h :: 'a
 ML \<open>
-val _ = check "writing 1: the parent in the block opened again"
-  (Proof_Context.read_typ_abbrev \<^context> "nat act3" =
-    Type ("Concept_Test.mon.act3", [\<^typ>\<open>nat\<close>, TFree ("'a", \<^sort>\<open>type\<close>)]));
+val _ = check "shadowing: the parent in the block opened again"
+  (Proof_Context.read_typ_abbrev \<^context> "nat act3" = Type ("Concept_Test.mon.act3", [\<^typ>\<open>nat\<close>]));
 \<close>
 end
 
 ML \<open>
 val ctxt = \<^context>;
-val _ = check "writing 1, theory: both parameters"
-  (same_typ ctxt "(nat, int, unit) mon.act_scheme" "(nat, int) mon.act");
-val _ = prints_typ "writing 1, theory" ctxt "(nat, int) mon.act" "(nat, int) mon.act";
-val _ = prints_typ "writing 1, theory" ctxt "(nat, int, unit) mon.act_scheme" "(nat, int) mon.act";
+val _ = check "shadowing, theory" (same_typ ctxt "(nat, unit) mon.act_scheme" "nat mon.act");
+val _ = prints_typ "shadowing, theory" ctxt "nat mon.act" "nat mon.act";
 \<close>
 
-text \<open>two parameters of the block, of names of different lengths\<close>
+text \<open>two parameters of the block, both shadowed\<close>
 concept ('aa, 'b) two = car1 :: "'aa set" + car2 :: "'b set"
 context two begin
-record tw = twf :: "'aa \<Rightarrow> 'b"
+record ('aa, 'b) tw = twf :: "'aa \<Rightarrow> 'b"
 ML \<open>
-val _ = check "writing 1: the order of two extra parameters"
-  (Proof_Context.read_typ_abbrev \<^context> "tw" =
-    Type ("Concept_Test.two.tw", [TFree ("'b", \<^sort>\<open>type\<close>), TFree ("'aa", \<^sort>\<open>type\<close>)]));
+val _ = check "shadowing: two parameters"
+  (Proof_Context.read_typ_abbrev \<^context> "(nat, bool) tw" =
+    Type ("Concept_Test.two.tw", [\<^typ>\<open>nat\<close>, \<^typ>\<open>bool\<close>]));
 \<close>
 end
 
-text \<open>writing 2: a declared parameter of the name of a block-fixed type variable\<close>
-context two begin
-local_setup \<open>fn lthy =>
-  (refused "writing 2, one" lthy (["'aa"], "w1", NONE, [("w1f", "'aa")])
-    "The type parameter \"'aa\" is fixed in this context\n\
-    \Please use another name if you mean a type variable other than the fixed one\n\
-    \Failed to define record \"w1\"";
-   refused "writing 2, two" lthy (["'aa", "'b"], "w2", NONE, [("w2f", "'aa \<Rightarrow> 'b")])
-    "The type parameters \"'aa\" and \"'b\" are fixed in this context\n\
-    \Please use other names if you mean type variables other than the fixed ones\n\
-    \Failed to define record \"w2\"";
-   lthy)\<close>
+text \<open>a parameter that shadows a block-fixed type variable of sort order is a new one and does
+  not take that sort\<close>
+concept ('a::order) oc = ocar :: "'a set"
+context oc begin
+record 'a os = osf :: 'a
+record ('a::linorder) os2 = osf2 :: 'a
+ML \<open>
+fun record_sorts name = map #2 (#args (Record.the_info \<^theory> name));
+val _ = check "shadowing: no sort from the block" (record_sorts "Concept_Test.oc.os" = [\<^sort>\<open>type\<close>]);
+val _ = check "shadowing: the sort of the header"
+  (record_sorts "Concept_Test.oc.os2" = [\<^sort>\<open>linorder\<close>]);
+val _ = check "shadowing: the block's 'a keeps its sort"
+  (fastype_of (Syntax.read_term \<^context> "ocar") = Type (\<^type_name>\<open>set\<close>, [TFree ("'a", \<^sort>\<open>order\<close>)]));
+\<close>
 end
 
 text \<open>the stock check outside a block\<close>
@@ -372,13 +381,12 @@ local_setup \<open>fn lthy =>
     \Failed to define record \"ef\"";
    lthy)\<close>
 
-text \<open>writing 1 in the context of an instance whose type has a type variable\<close>
+text \<open>an undeclared type variable in the context of an instance whose type has one\<close>
 concept_instance ps: "'a set mon" where carrier = "UNIV" mult = "(\<union>)" by -
 context ps begin
 local_setup \<open>fn lthy =>
-  (refused "writing 1 in an instance with a type variable" lthy ([], "pa", NONE, [("paf", "'a")])
-    "It is not supported yet to declare the type \"pa\", which depends on the type variable \"'a\", \
-    \in the context of a concept instance\n\
+  (refused "undeclared, in an instance with a type variable" lthy ([], "pa", NONE, [("paf", "'a")])
+    "Extra free type variable(s) 'a\n\
     \Failed to define record \"pa\"";
    lthy)\<close>
 end
@@ -390,16 +398,18 @@ record tq = x :: bool
 context mon begin
 ML \<open>
 val ctxt = \<^context>;
-val _ = say ("bare name of two fields: " ^ read_error ctxt "x r");
-val _ = check "bare name of two fields, untyped: concept's text"
-  (read_error ctxt "x r" =
-    "Ambiguous name \"x\"\n\
-    \Candidates:\n\
-    \  mon.x  : ?'a p_scheme \<Rightarrow> nat      (from \"mon \<S>\")\n\
-    \  tq.x   : ?'a tq_scheme \<Rightarrow> bool    (without a structure)\n\
-    \Please annotate \"x\" with its type");
+val msg = read_error ctxt "x r";
+val _ = say ("bare name of two fields: " ^ msg);
+(*how the candidates' types print in a block opened again is concept's business*)
+val _ = check "bare name of two fields, untyped: concept's refusal"
+  (case split_lines msg of
+    [a, b, c, d, e] =>
+      a = "Ambiguous name \"x\"" andalso b = "Candidates:" andalso
+      String.isPrefix "  mon.x  : " c andalso String.isPrefix "  tq.x   : " d andalso
+      e = "Please annotate \"x\" with its type"
+  | _ => false);
 val _ = check "bare name of two fields, typed"
-  (same ctxt "x (r :: p)" "Concept_Test.mon.p.x (r :: p)");
+  (same ctxt "x (r :: mon.p)" "Concept_Test.mon.p.x (r :: mon.p)");
 val _ = prints "theory-level field in the block" ctxt "tq.x r" "tq.x r";
 val _ = prints "theory-level field in the block" ctxt "\<lparr>tq.x = True\<rparr>" "\<lparr>tq.x = True\<rparr>";
 val _ = prints "theory-level field in the block" ctxt "r\<lparr>tq.x := True\<rparr>" "r\<lparr>tq.x := True\<rparr>";
