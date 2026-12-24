@@ -59,10 +59,19 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
   - 归我改的，已改：块里的测试在 concept 第 4 步之前用不到重开块里的类型短名（C1），补了带 sort 的 concept 的遮蔽测试（C2），计划里与代码不符的几处（C4）。C3 驳回。
   - 评审明细在 MLML 的 `ai-artifacts/localized_record_rework/review_2026-12-23/`，不进 git。
 
+- 已提交并推送（作者 2026-12-23「全部批准，提交并推送」，含新文件 `src/Pure/hooks.ML`）：私有树 `8253993`，feature 仓库的登记提交 `f0c540c`；提交号已发给 concept D。
+
+- concept D 已把本 feature 合并进 concept 并推送（2026-12-24）：
+  - concept 分支的合并提交 `c33cafb`，登记 base 的提交 `33dac25`；feature 仓库 `dd52d77`。
+  - 它的回归在合并上通过：Pure、HOL、Concept 与它的 13 个测试 session。
+  - `Localized_Record_Concept_Test` 在它的副本上通过，日志在 MLML 的 `ai-artifacts/concept_D_open_items_2026-12-15/type_rollback/full3.log`。
+
+- TAT 的 Record 部分已做完（TAT `8ba6196`、`a51255b`）：插件加载 `TAT_Record.ML`，Record 的 Isabelle 测试在 `c33cafb` 的 concept 树上通过，含块里以裸短名作父；TAT 拆分求值钩子后（`6e2921e`）在 `d1dda4b` 上重跑仍通过。
+
+- concept 第 4 步落地（concept `d1dda4b`）后，块测试在重开的块里改回类型短名，并在重开的块与后代 concept 的块里各查一次 `p` 读作 `mon.p`；在 `d1dda4b` 的副本上通过。
+
 **下一步**：
-1. 作者下令后提交并推送私有树与 feature 仓库（含登记提交），把提交号发给 concept D。
-2. concept D 合并 localized_record 后，在 concept 的树上跑 `Localized_Record_Concept_Test`。
-3. TAT 的 Record 部分随之调整（TAT record 会话自己的事）。
+1. 发版等作者下令（2026-12-17：「最后 concept 做好了我们会统一发布」），按 skill `isabelle-patch-feature` 3.4。
 
 - 作者已批准在这两棵树上运行 Isabelle 构建和测试。不做变异检查，重点是代码评审。
 - 提交、推送、发布分别等作者下令；新增文件提交前逐个经作者批准。计划只手改，评审明细不进 git。对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
@@ -132,7 +141,7 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
 
 - 事实：`p.simps`、`p.cases` 等由 lookup chain 解析到 `T.C.p.simps`（设计 A 区 7.4）。【读设计；探针 (a) 实测】
 - 类型：第 3.1 节第 2 步的 `type_alias` 给声明它的块短名 `p`、`p_scheme`；重开的块与子 concept 的块里由 concept 的名字查找给出（concept D 2026-12-23 告知，两者相容）。
-  - 这项查找在 concept 类型回滚的第 4 步才有（default_fact_qualifiers 的类型名查找）；在那之前这些块里写长名 `C.p`，块里的测试也写长名（代码评审 `wf_b202366f-086`）。
+  - 这项查找是 concept 类型回滚的第 4 步（default_fact_qualifiers 的类型名查找，concept `d1dda4b`）。
 - 常量的全名与名字空间：
   - 全名是 `T.C.p.x`，`C` 是 mandatory、`p` 不是；名字空间里能读的写法是 `C.x`、`C.p.x`、`T.C.p.x`，打印成 `C.x`。【读源码；裁判按 name_space.ML 算出；探针 (a) 实测】
 - 裸的短名：只有字段的 selector（`x`、`y`）有，与块里的 `definition` 一样经 concept 登记（concept D 定，第 3.7 节）。
@@ -354,16 +363,16 @@ record 'a q = g :: 'a
   - 第 3.3 节写法二：
     - theory 层的类型只有声明的参数；块里 `nat act` 读作 `nat C.act`，`(nat, unit) act_scheme` 与 `nat act` 是同一个类型；
     - 参数是新的类型变量：`act_f ⦇act_f = Suc⦈ = Suc` 在块里可证，块的 `carrier` 仍是 `'a set`；
-    - 以写法二的 record 为父的子 record，块里与重开的块里各一次（重开的块里父写长名 `mon.act`，第 3.2 节）；父是 theory 层的 record；
+    - 以写法二的 record 为父的子 record，块里与重开的块里各一次（重开的块里父写短名，第 3.2 节）；父是 theory 层的 record；
     - 两个参数都遮蔽块的类型变量；
     - 参数带 sort `order` 的 concept 的块里：遮蔽的参数是 sort `type`，头里写了约束的参数取自己的 sort，块里的 `'a` 仍是 `order`；
   - 原版的 `Extra free type variable(s)` 在块外照旧：theory 层字段用到没声明的 `'a` 时报原版的错；
   - 照 concept D 决定全文第 6 节（钩子已到，与上面的同时写）：
-    - `x r` 在块里、重开的块里、后代 concept 的块里、instance context 里读得到、印成裸名；块外写 `C.x r`；
+    - `x r` 在块里、重开的块里、后代 concept 的块里、instance context 里读得到、印成裸名；块外写 `C.x r`；类型短名 `p` 在重开的块与后代 concept 的块里读作 `C.p`；
     - 一个块里两个 record 都成功；`C.x_update`、`C.p.more`、`C.p.make`、`C.p.fields`、`C.p.extend`、`C.p.truncate` 在块里读得到；
     - 裸字段名的 record 语法三种形式（含 `… = m`）读成与长名写法相同的项或类型；子 record 跨两段扩展：`⦇x = 1, y = 2, z = 3⦈`；
     - 打印读回：块里与 context 的 mark 下印裸名；theory 层印 `⦇C.x = 1, y = 2⦈`；块里 `r⦇x := 1⦈` 印成更新，不是 `x_update …`；
-    - theory 层另有一个同名字段的 record：类型定得下时（`x (r :: mon.p)`，重开的块写长名）裸名读作块里的那个；定不下时（`x r`）报 concept 的 `Ambiguous name "x"`，列出两个候选，要求标类型（比对除候选类型一栏外的文字：重开的块里类型怎样印是 concept 的事）；另一个印成 `tq.x` 并读得回。
+    - theory 层另有一个同名字段的 record：类型定得下时（`x (r :: p)`）裸名读作块里的那个；定不下时（`x r`）报 concept 的 `Ambiguous name "x"`，列出两个候选，要求标类型（比对除候选类型一栏外的文字：重开的块里类型怎样印是 concept 的事）；另一个印成 `tq.x` 并读得回。
       concept D 2026-12-16 答：这是设计 D 本来的行为（2.4、5.6 至 5.8），它的决定全文第 3 节那句写得太宽，已在设计 D 第 14 节第 9 条补上这个例子。record 语法里的字段名不在此列（经钩子 B）。
     - 带 mixfix 的字段，在块里与经 `record (in C)` 各一次：块里与 mark 下读得到；块外报 concept 现有的文案；theory 的语法里没有它的产生式；
     - 拒绝，文案逐字比对：字段与 component 同名；与块里的 definition 同名；两个 record 有同名字段；instance context 的那种；

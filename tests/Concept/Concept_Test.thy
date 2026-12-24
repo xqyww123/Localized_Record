@@ -121,6 +121,7 @@ context mon begin
 ML \<open>
 val ctxt = \<^context>;
 val _ = typedef_and_ctr_sugar "reopened" ctxt "Concept_Test.mon.p.p_ext";
+val _ = check "reopened: the type p" (same_typ ctxt "p" "mon.p");
 val _ = prints "reopened" ctxt "x r" "x r";
 val _ = prints "reopened" ctxt "\<lparr>x = 1, y = 2\<rparr>" "\<lparr>x = 1, y = 2\<rparr>";
 val _ = prints "reopened" ctxt "r\<lparr>x := 1\<rparr>" "r\<lparr>x := 1\<rparr>";
@@ -131,6 +132,7 @@ end
 context mon2 begin
 ML \<open>
 val ctxt = \<^context>;
+val _ = check "descendant: the type p" (same_typ ctxt "p" "mon.p");
 val _ = prints "descendant" ctxt "x r" "x r";
 val _ = prints "descendant" ctxt "\<lparr>x = 1, y = 2\<rparr>" "\<lparr>x = 1, y = 2\<rparr>";
 \<close>
@@ -331,10 +333,9 @@ lemma "act_f \<lparr>act_f = Suc\<rparr> = Suc" by simp
 lemma "act_g \<lparr>act_f = h, act_g = (1 :: nat)\<rparr> = 1" by simp
 end
 
-text \<open>a record's short type name stays in the block that declared it until concept's type name
-  lookup; a block opened again writes the long name\<close>
+text \<open>a block opened again reads a record's short type name through concept's qualifiers\<close>
 context mon begin
-record 'a act3 = "'a mon.act" + act_h :: 'a
+record 'a act3 = "'a act" + act_h :: 'a
 ML \<open>
 val _ = check "shadowing: the parent in the block opened again"
   (Proof_Context.read_typ_abbrev \<^context> "nat act3" = Type ("Concept_Test.mon.act3", [\<^typ>\<open>nat\<close>]));
@@ -409,7 +410,7 @@ val _ = check "bare name of two fields, untyped: concept's refusal"
       e = "Please annotate \"x\" with its type"
   | _ => false);
 val _ = check "bare name of two fields, typed"
-  (same ctxt "x (r :: mon.p)" "Concept_Test.mon.p.x (r :: mon.p)");
+  (same ctxt "x (r :: p)" "Concept_Test.mon.p.x (r :: mon.p)");
 val _ = prints "theory-level field in the block" ctxt "tq.x r" "tq.x r";
 val _ = prints "theory-level field in the block" ctxt "\<lparr>tq.x = True\<rparr>" "\<lparr>tq.x = True\<rparr>";
 val _ = prints "theory-level field in the block" ctxt "r\<lparr>tq.x := True\<rparr>" "r\<lparr>tq.x := True\<rparr>";
