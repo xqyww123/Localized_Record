@@ -211,7 +211,7 @@ val _ = check "mixfix under a mark"
   (Term.exists_Const (fn (c, _) => c = "Concept_Test.mon.pm.sm")
     (Syntax.read_prop ctxt "mon (G :: nat mon) \<lbrakk>structure\<rbrakk> \<Longrightarrow> SM r = 1"));
 fun outside s =
-  "Notation \"" ^ s ^ "\" cannot be resolved: no structure here provides it\n\
+  "Notation \"" ^ s ^ "\" cannot be resolved: no implicit structure here provides it\n\
   \Please write \"" ^ s ^ "\<^bsub>the structure\<^esub>\" to say which structure is meant";
 val _ = say ("mixfix outside: " ^ read_error ctxt "SM r");
 val _ = check "mixfix outside" (read_error ctxt "SM r" = outside "SM");
