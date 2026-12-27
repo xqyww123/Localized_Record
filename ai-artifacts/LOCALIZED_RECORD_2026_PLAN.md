@@ -30,8 +30,13 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
   09:17:56 UTC：「1. 赞同 (a) ⏎ 2. 下令 ⏎ ⏎ 确认往这个方向做」：
   - (a) 删掉旧分支 `Isabelle2026/localized_record`，同名重建，以 global_form 与 type_parameter_shadowing 为 base；
   - 2 是命令：concept 把 localized_record 加为 base，由 concept D 执行。
+- 2026-12-26，B3（template_rules）转告的作者决定：
+  - 09:47:06 UTC「赞同 赞成放进 isabelle-base-features」，09:47:28 UTC「赞同叫 hooks ⏎ 第 1 件由你来开」：
+    `src/Pure/hooks.ML` 与 `ROOT.ML` 的那一行单独成 feature `hooks`，在 `contrib/isabelle-base-features`，base 是 pristine，由 B3 开；
+  - localized_record 与 template_rules 都以它为 base。补丁工具拒绝两个互不相干的 feature 做同一处改动。
+  - 作者 2026-12-27 同意把这件事写进本计划（「好」）。
 
-## 现状与下一步（2026-12-23 14:42 UTC 更新）
+## 现状与下一步（2026-12-27 10:17 UTC 更新）
 
 由 TAT record 会话维护（第 0 节，2026-12-22）。**尚未发布**。作者 2026-12-17：「先不要发布，最后 concept 做好了我们会统一发布」。
 
@@ -70,8 +75,17 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
 
 - concept 第 4 步落地（concept `d1dda4b`）后，块测试在重开的块里改回类型短名，并在重开的块与后代 concept 的块里各查一次 `p` 读作 `mon.p`；在 `d1dda4b` 的副本上通过。
 
+- concept 把"no structure here provides it"改成"no implicit structure here provides it"（concept `819d3ca`，作者 2026-12-24 批）：块测试里引的那句跟着改（`476d1f0`，已推送）。
+  这次没有自己构建：逐字对照了 concept 的 `concept_notation.ML`，concept D 在它的副本上跑过并通过。
+
 **下一步**：
-1. 发版等作者下令（2026-12-17：「最后 concept 做好了我们会统一发布」），按 skill `isabelle-patch-feature` 3.4。
+1. 把 feature `hooks` 加为第三个 base（第 0 节，2026-12-26）。B3 树里的 `hooks.ML` 与 `ROOT.ML` 那一行与本 feature 的逐字节相同（2026-12-26 用 cmp 查过）。
+   等 B3 告知 `hooks` 的提交已在 origin，再按作者的命令做：
+   - skill `isabelle-patch-feature` 3.7：`.gitmodules` 的 base 加上 `Isabelle2026/hooks`，提交、推送；
+   - 3.3：`new-tree --merge Isabelle2026/hooks`，再 `git merge --no-commit`。两边加的是同一个文件、同一行，不冲突，也不手删；合并后本 feature 的补丁不再带这两处；
+   - 构建并比较 theory 层测试（`compare_theory_test.sh`）、构建块测试，提交，`init.sh`，推送；把提交号告诉以本 feature 为 base 的 concept 会话。
+   - 本 feature 要等 `hooks` 先发版才能发版（3.3）。
+2. 发版等作者下令（2026-12-17：「最后 concept 做好了我们会统一发布」），按 skill `isabelle-patch-feature` 3.4。
 
 - 作者已批准在这两棵树上运行 Isabelle 构建和测试。不做变异检查，重点是代码评审。
 - 提交、推送、发布分别等作者下令；新增文件提交前逐个经作者批准。计划只手改，评审明细不进 git。对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
