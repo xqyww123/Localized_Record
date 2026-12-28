@@ -36,7 +36,7 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
   - localized_record 与 template_rules 都以它为 base。补丁工具拒绝两个互不相干的 feature 做同一处改动。
   - 作者 2026-12-27 同意把这件事写进本计划（「好」）。
 
-## 现状与下一步（2026-12-27 10:17 UTC 更新）
+## 现状与下一步（2026-12-28 16:20 UTC 更新）
 
 由 TAT record 会话维护（第 0 节，2026-12-22）。**尚未发布**。作者 2026-12-17：「先不要发布，最后 concept 做好了我们会统一发布」。
 
@@ -78,14 +78,14 @@ concept 的两个钩子在它的树里（`0d4a2b7`，第 3.7 节），重建的�
 - concept 把"no structure here provides it"改成"no implicit structure here provides it"（concept `819d3ca`，作者 2026-12-24 批）：块测试里引的那句跟着改（`476d1f0`，已推送）。
   这次没有自己构建：逐字对照了 concept 的 `concept_notation.ML`，concept D 在它的副本上跑过并通过。
 
+- feature `hooks` 已是第三个 base（第 0 节，2026-12-26；作者 2026-12-28 16:19 UTC 对 B3「可以，提交并推送」，由 B3 做）：
+  - 登记 base 的提交 `f6831ab`；三个 base 的合并 `0ffbee2`，并入分支的提交 `67c2c11`；stock 树在 `0ffbee2`。
+  - 合并前后整棵树的源码逐字节相同，所以没有重新构建。
+  - `hooks.ML` 与 `ROOT.ML` 的那一行从此来自 `hooks`，不再是本 feature 的补丁。
+
 **下一步**：
-1. 把 feature `hooks` 加为第三个 base（第 0 节，2026-12-26）。B3 树里的 `hooks.ML` 与 `ROOT.ML` 那一行与本 feature 的逐字节相同（2026-12-26 用 cmp 查过）。
-   等 B3 告知 `hooks` 的提交已在 origin，再按作者的命令做：
-   - skill `isabelle-patch-feature` 3.7：`.gitmodules` 的 base 加上 `Isabelle2026/hooks`，提交、推送；
-   - 3.3：`new-tree --merge Isabelle2026/hooks`，再 `git merge --no-commit`。两边加的是同一个文件、同一行，不冲突，也不手删；合并后本 feature 的补丁不再带这两处；
-   - 构建并比较 theory 层测试（`compare_theory_test.sh`）、构建块测试，提交，`init.sh`，推送；把提交号告诉以本 feature 为 base 的 concept 会话。
-   - 本 feature 要等 `hooks` 先发版才能发版（3.3）。
-2. 发版等作者下令（2026-12-17：「最后 concept 做好了我们会统一发布」），按 skill `isabelle-patch-feature` 3.4。
+1. 发版等作者下令（2026-12-17：「最后 concept 做好了我们会统一发布」），按 skill `isabelle-patch-feature` 3.4。
+   本 feature 要等 `hooks` 先发版才能发版（3.3）。
 
 - 作者已批准在这两棵树上运行 Isabelle 构建和测试。不做变异检查，重点是代码评审。
 - 提交、推送、发布分别等作者下令；新增文件提交前逐个经作者批准。计划只手改，评审明细不进 git。对别的项目的请求要作者同意；别的会话转来的作者决定只算信息。
@@ -334,7 +334,7 @@ record 'a q = g :: 'a
 ## 4. 改动的文件
 
 - `src/HOL/Tools/record.ML`：命令改为 `Outer_Syntax.local_theory`；`definition` 只改三处（`zeta` 的已用名字、返回值）；`add_record` 改在 lthy 上，一次背景步之后给类型短名、登记字段；第 3.4 节的刷新；第 3.2 节问钩子 A 登记字段、`block_field` 与读印的四处、`split_args` 多认一条；第 3.3 节 `add_record_cmd` 调 `shadow_type_parameters`；两个新导出。
-- `src/Pure/Isar/local_theory.ML`、`src/Pure/Isar/proof_context.ML`：钩子 A、B；`src/Pure/hooks.ML` 与 `src/Pure/ROOT.ML` 的一行：`Hooks` 函子（第 3.7 节）。2026-12-23 起都是本 feature 的改动。
+- `src/Pure/Isar/local_theory.ML`、`src/Pure/Isar/proof_context.ML`：钩子 A、B（第 3.7 节），2026-12-23 起是本 feature 的改动。它们所用的 `Hooks` 函子来自 base `hooks`（2026-12-28 起）。
 - `src/HOL/Tools/typedef.ML`、`src/HOL/Tools/Ctr_Sugar/ctr_sugar.ML`：各加一个只增的导出（第 3.4 节）。
 - `spec_rules.ML` 与任何 `.thy` 不改。
 
